@@ -1,8 +1,8 @@
 package com.devmatheusmelo.catalogoft4.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -39,19 +39,21 @@ class PedidoTest {
         pedido.adicionarItem(produto, 1);
 
         // ASSERT
-        assertEquals(null, pedido.getItens().getFirst().getPrecoUnitario());
+        assertNull(pedido.getItens().getFirst().getPrecoUnitario());
     }
 
     @Test
-    @DisplayName("deve rejeitar produto nulo e quantidade inválida")
+    @DisplayName("deve rejeitar produto nulo e quantidade nula, zero ou negativa")
     void deveValidarItem() {
         // ARRANGE
         Pedido pedido = pedido();
+        Produto produto = new Produto("SKU-1", "Pedal", "Plataforma", null, null, new Fabrica("Wellgo", "wellgo", "Pedais"));
 
         // ACT e ASSERT
         assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(null, 1));
-        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(
-                new Produto("SKU-1", "Pedal", "Plataforma", null, null, new Fabrica("Wellgo", "wellgo", "Pedais")), 0));
+        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(produto, null));
+        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(produto, 0));
+        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(produto, -1));
     }
 
     @Test
@@ -64,7 +66,7 @@ class PedidoTest {
 
         // ACT e ASSERT
         assertThrows(UnsupportedOperationException.class, () -> pedido.getItens().clear());
-        assertTrue(pedido.getItens().size() == 1);
+        assertEquals(1, pedido.getItens().size());
     }
 
     private Pedido pedido() {

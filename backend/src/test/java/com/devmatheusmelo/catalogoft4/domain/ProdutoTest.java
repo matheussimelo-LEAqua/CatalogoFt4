@@ -16,10 +16,9 @@ class ProdutoTest {
         Fabrica fabrica = new Fabrica("Absolute", "absolute", "Quadros");
         Produto produto = new Produto("ABS-001", "Quadro MTB", "Alumínio 6061", new BigDecimal("899.90"), null, fabrica);
 
-        // ACT
+        // ACT e ASSERT
+        assertTrue(produto.isAtivo());
         produto.desativar();
-
-        // ASSERT
         assertFalse(produto.isAtivo());
         produto.ativar();
         assertTrue(produto.isAtivo());

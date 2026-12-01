@@ -3,9 +3,11 @@ package com.devmatheusmelo.catalogoft4.service;
 import static com.devmatheusmelo.catalogoft4.TestFixtures.fabrica;
 import static com.devmatheusmelo.catalogoft4.TestFixtures.produto;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,7 +45,7 @@ class PedidoServiceTest {
     private PedidoService service;
 
     @Test
-    @DisplayName("deve somar produtos repetidos e normalizar CNPJ")
+    @DisplayName("deve somar produtos repetidos, normalizar CNPJ e limpar observações em branco")
     void deveConsolidarItensENormalizarCnpj() {
         // ARRANGE
         Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
@@ -51,7 +53,8 @@ class PedidoServiceTest {
         when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
         when(pedidoRepository.existsByProtocolo(any())).thenReturn(false);
         when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(27L, 2), new ItemPedidoRequest(27L, 3)));
+        CriarPedidoRequest request = new CriarPedidoRequest("Ciclo Center", "04.252.011/0001-10", "Mariana",
+                "81999998888", "   ", List.of(new ItemPedidoRequest(27L, 2), new ItemPedidoRequest(27L, 3)));
 
         // ACT
         var response = service.criar(request);
@@ -60,9 +63,43 @@ class PedidoServiceTest {
         ArgumentCaptor<Pedido> captor = ArgumentCaptor.forClass(Pedido.class);
         verify(pedidoRepository).save(captor.capture());
         assertEquals("04252011000110", captor.getValue().getCnpj());
+        assertNull(captor.getValue().getObservacoes());
         assertEquals(1, captor.getValue().getItens().size());
         assertEquals(5, captor.getValue().getItens().getFirst().getQuantidade());
         assertEquals("04252011000110", response.cnpj());
+    }
+
+    @Test
+    @DisplayName("deve tentar gerar novo protocolo quando houver colisão")
+    void deveRetentarProtocoloEmCasoDeColisao() {
+        // ARRANGE
+        Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
+        Produto produto = produto(27L, fabrica, "SHM-HG51", "Cassete HG51", null);
+        when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
+        when(pedidoRepository.existsByProtocolo(any())).thenReturn(true, false);
+        when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // ACT
+        var response = service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1))));
+
+        // ASSERT
+        verify(pedidoRepository, times(2)).existsByProtocolo(any());
+        assertEquals("04252011000110", response.cnpj());
+    }
+
+    @Test
+    @DisplayName("deve lançar erro ao esgotar limite de tentativas para protocolo único")
+    void deveLancarErroQuandoEsgotarTentativasDeProtocolo() {
+        // ARRANGE
+        Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
+        Produto produto = produto(27L, fabrica, "SHM-HG51", "Cassete HG51", null);
+        when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
+        when(pedidoRepository.existsByProtocolo(any())).thenReturn(true);
+
+        // ACT e ASSERT
+        assertThrows(IllegalStateException.class, () -> service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)))));
+        verify(pedidoRepository, times(10)).existsByProtocolo(any());
+        verify(pedidoRepository, never()).save(any());
     }
 
     @Test
@@ -118,6 +155,16 @@ class PedidoServiceTest {
     }
 
     @Test
+    @DisplayName("deve lançar 404 ao consultar protocolo inexistente")
+    void deveLancar404ParaProtocoloInexistente() {
+        // ARRANGE
+        when(pedidoRepository.findByProtocolo("FT4-2026-000000")).thenReturn(Optional.empty());
+
+        // ACT e ASSERT
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarPorProtocolo("FT4-2026-000000"));
+    }
+
+    @Test
     @DisplayName("deve normalizar CNPJ ao consultar histórico")
     void deveListarHistoricoPorCnpj() {
         // ARRANGE
@@ -132,10 +179,12 @@ class PedidoServiceTest {
     }
 
     @Test
-    @DisplayName("deve rejeitar CNPJ inválido no histórico")
+    @DisplayName("deve rejeitar CNPJ nulo, curto ou longo no histórico")
     void deveRejeitarCnpjInvalido() {
-        // ARRANGE e ACT e ASSERT
+        // ACT e ASSERT
+        assertThrows(IllegalArgumentException.class, () -> service.listarPorCnpj(null));
         assertThrows(IllegalArgumentException.class, () -> service.listarPorCnpj("123"));
+        assertThrows(IllegalArgumentException.class, () -> service.listarPorCnpj("0425201100011099"));
         verify(pedidoRepository, never()).findByCnpjOrderByCriadoEmDesc(any());
     }
 

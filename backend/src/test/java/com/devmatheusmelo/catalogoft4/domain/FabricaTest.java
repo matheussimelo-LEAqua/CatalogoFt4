@@ -14,10 +14,9 @@ class FabricaTest {
         // ARRANGE
         Fabrica fabrica = new Fabrica("Shimano", "shimano", "Transmissão");
 
-        // ACT
+        // ACT e ASSERT
+        assertTrue(fabrica.isAtiva());
         fabrica.desativar();
-
-        // ASSERT
         assertFalse(fabrica.isAtiva());
         fabrica.ativar();
         assertTrue(fabrica.isAtiva());

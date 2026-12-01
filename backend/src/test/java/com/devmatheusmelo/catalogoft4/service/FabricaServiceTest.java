@@ -1,8 +1,12 @@
 package com.devmatheusmelo.catalogoft4.service;
 
 import static com.devmatheusmelo.catalogoft4.TestFixtures.fabrica;
+import static com.devmatheusmelo.catalogoft4.TestFixtures.setId;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -44,22 +48,58 @@ class FabricaServiceTest {
     }
 
     @Test
-    @DisplayName("deve normalizar slug ao criar fábrica")
+    @DisplayName("deve buscar fábrica ativa normalizando slug")
+    void deveBuscarAtivaPorSlugNormalizado() {
+        // ARRANGE
+        when(fabricaRepository.findBySlugAndAtivaTrue("shimano")).thenReturn(Optional.of(fabrica(4L, "Shimano", "shimano")));
+
+        // ACT
+        var resultado = service.buscarAtivaPorSlug("  SHIMANO  ");
+
+        // ASSERT
+        assertEquals("Shimano", resultado.nome());
+        verify(fabricaRepository).findBySlugAndAtivaTrue("shimano");
+    }
+
+    @Test
+    @DisplayName("deve lançar 404 ao buscar fábrica inexistente ou inativa por slug")
+    void deveLancar404AoBuscarPorSlugInexistente() {
+        // ARRANGE
+        when(fabricaRepository.findBySlugAndAtivaTrue("inexistente")).thenReturn(Optional.empty());
+
+        // ACT e ASSERT
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarAtivaPorSlug("inexistente"));
+    }
+
+    @Test
+    @DisplayName("deve normalizar slug e texto opcional ao criar fábrica")
     void deveCriarComSlugNormalizado() {
         // ARRANGE
-        when(fabricaRepository.existsBySlug("shimano" )).thenReturn(false);
+        when(fabricaRepository.existsBySlug("shimano")).thenReturn(false);
         when(fabricaRepository.save(any(Fabrica.class))).thenAnswer(invocation -> {
             Fabrica fabrica = invocation.getArgument(0);
-            com.devmatheusmelo.catalogoft4.TestFixtures.setId(fabrica, 4L);
+            setId(fabrica, 4L);
             return fabrica;
         });
 
         // ACT
-        var response = service.criar(new CriarFabricaRequest("Shimano", "  SHIMANO  ", "Transmissão"));
+        var response = service.criar(new CriarFabricaRequest("  Shimano  ", "  SHIMANO  ", "   "));
 
         // ASSERT
+        assertEquals("Shimano", response.nome());
         assertEquals("shimano", response.slug());
+        assertNull(response.categoriaResumo());
         verify(fabricaRepository).existsBySlug("shimano");
+    }
+
+    @Test
+    @DisplayName("deve rejeitar slug sem caracteres válidos")
+    void deveRejeitarSlugInvalido() {
+        // ARRANGE
+        CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "!!!", "Transmissão");
+
+        // ACT e ASSERT
+        assertThrows(IllegalArgumentException.class, () -> service.criar(request));
     }
 
     @Test
@@ -74,12 +114,27 @@ class FabricaServiceTest {
     }
 
     @Test
-    @DisplayName("deve lançar 404 ao alterar fábrica inexistente")
+    @DisplayName("deve ativar e desativar fábrica existente")
+    void deveAtivarEDesativarFabrica() {
+        // ARRANGE
+        Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
+        when(fabricaRepository.findById(4L)).thenReturn(Optional.of(fabrica));
+
+        // ACT e ASSERT
+        service.desativar(4L);
+        assertFalse(fabrica.isAtiva());
+        service.ativar(4L);
+        assertTrue(fabrica.isAtiva());
+    }
+
+    @Test
+    @DisplayName("deve lançar 404 ao ativar ou desativar fábrica inexistente")
     void deveLancar404ParaFabricaInexistente() {
         // ARRANGE
         when(fabricaRepository.findById(99L)).thenReturn(Optional.empty());
 
         // ACT e ASSERT
         assertThrows(RecursoNaoEncontradoException.class, () -> service.ativar(99L));
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.desativar(99L));
     }
 }

@@ -1,6 +1,7 @@
 package com.devmatheusmelo.catalogoft4.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -71,21 +72,24 @@ class ProdutoControllerTest {
     }
 
     @Test
-    @DisplayName("deve rejeitar produto inválido sem chamar service")
+    @DisplayName("deve rejeitar produto inválido com ErroResponse sem chamar service")
     void deveRejeitarProdutoInvalido() throws Exception {
         // ARRANGE
-        CriarProdutoRequest request = new CriarProdutoRequest("", "", null, BigDecimal.ZERO, null, null);
+        CriarProdutoRequest request = new CriarProdutoRequest("", "", null, new BigDecimal("10.999"), null, 0L);
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/produtos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(produtoService, never()).criar(any());
     }
 
     @Test
-    @DisplayName("deve mapear fábrica ausente para 404")
+    @DisplayName("deve mapear fábrica ausente para 404 com ErroResponse")
     void deveMapearFabricaAusente() throws Exception {
         // ARRANGE
         when(produtoService.criar(any())).thenThrow(new RecursoNaoEncontradoException("Fábrica não encontrada"));
@@ -95,11 +99,14 @@ class ProdutoControllerTest {
         mockMvc.perform(post("/api/admin/produtos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Fábrica não encontrada"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
-    @DisplayName("deve mapear SKU duplicado para 409")
+    @DisplayName("deve mapear SKU duplicado para 409 com ErroResponse")
     void deveMapearSkuDuplicado() throws Exception {
         // ARRANGE
         when(produtoService.criar(any())).thenThrow(new ConflitoDeDadosException("SKU duplicado"));
@@ -109,7 +116,10 @@ class ProdutoControllerTest {
         mockMvc.perform(post("/api/admin/produtos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.mensagem").value("SKU duplicado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
@@ -119,6 +129,43 @@ class ProdutoControllerTest {
         mockMvc.perform(patch("/api/admin/produtos/27/ativar"))
                 .andExpect(status().isNoContent());
         verify(produtoService).ativar(27L);
+    }
+
+    @Test
+    @DisplayName("deve mapear 404 ao ativar produto inexistente")
+    void deveMapear404AoAtivarProdutoInexistente() throws Exception {
+        // ARRANGE
+        doThrow(new RecursoNaoEncontradoException("Produto não encontrado")).when(produtoService).ativar(99L);
+
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/produtos/99/ativar"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Produto não encontrado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("deve desativar produto com status 204")
+    void deveDesativarProduto() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/produtos/27/desativar"))
+                .andExpect(status().isNoContent());
+        verify(produtoService).desativar(27L);
+    }
+
+    @Test
+    @DisplayName("deve mapear 404 ao desativar produto inexistente")
+    void deveMapear404AoDesativarProdutoInexistente() throws Exception {
+        // ARRANGE
+        doThrow(new RecursoNaoEncontradoException("Produto não encontrado")).when(produtoService).desativar(99L);
+
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/produtos/99/desativar"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Produto não encontrado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     private ProdutoResponse produtoResponse() {

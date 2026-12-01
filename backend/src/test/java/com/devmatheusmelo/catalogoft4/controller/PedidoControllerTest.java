@@ -57,7 +57,7 @@ class PedidoControllerTest {
     }
 
     @Test
-    @DisplayName("deve rejeitar CNPJ inválido sem chamar service")
+    @DisplayName("deve rejeitar CNPJ inválido com ErroResponse sem chamar service")
     void deveRejeitarCnpjInvalido() throws Exception {
         // ARRANGE
         CriarPedidoRequest request = new CriarPedidoRequest("Ciclo Center", "123", "Mariana", "81999998888", null,
@@ -67,12 +67,54 @@ class PedidoControllerTest {
         mockMvc.perform(post("/api/pedidos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(pedidoService, never()).criar(any());
     }
 
     @Test
-    @DisplayName("deve mapear produto inexistente para 404")
+    @DisplayName("deve rejeitar lista de itens contendo elemento nulo com 400 e ErroResponse")
+    void deveRejeitarItemNuloNaLista() throws Exception {
+        // ARRANGE
+        String jsonComItemNulo = """
+                {
+                  "nomeLoja": "Ciclo Center",
+                  "cnpj": "04.252.011/0001-10",
+                  "nomeComprador": "Mariana",
+                  "whatsapp": "81999998888",
+                  "itens": [null]
+                }
+                """;
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/pedidos")
+                        .contentType("application/json")
+                        .content(jsonComItemNulo))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+        verify(pedidoService, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("deve rejeitar JSON malformado com 400 e ErroResponse")
+    void deveRejeitarJsonMalformado() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/pedidos")
+                        .contentType("application/json")
+                        .content("{invalido"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("Corpo da requisição inválido ou malformado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+        verify(pedidoService, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("deve mapear produto inexistente para 404 com ErroResponse")
     void deveMapearProdutoInexistente() throws Exception {
         // ARRANGE
         when(pedidoService.criar(any())).thenThrow(new RecursoNaoEncontradoException("Produto não encontrado"));
@@ -81,11 +123,14 @@ class PedidoControllerTest {
         mockMvc.perform(post("/api/pedidos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(requestValido())))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Produto não encontrado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
-    @DisplayName("deve mapear produto inativo para 409")
+    @DisplayName("deve mapear produto inativo para 409 com ErroResponse")
     void deveMapearProdutoInativo() throws Exception {
         // ARRANGE
         when(pedidoService.criar(any())).thenThrow(new ConflitoDeDadosException("Produto inativo"));
@@ -94,7 +139,10 @@ class PedidoControllerTest {
         mockMvc.perform(post("/api/pedidos")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(requestValido())))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.mensagem").value("Produto inativo"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
@@ -110,6 +158,21 @@ class PedidoControllerTest {
     }
 
     @Test
+    @DisplayName("deve mapear protocolo inexistente para 404 com ErroResponse")
+    void deveMapearProtocoloInexistente() throws Exception {
+        // ARRANGE
+        when(pedidoService.buscarPorProtocolo("FT4-2026-000000"))
+                .thenThrow(new RecursoNaoEncontradoException("Pedido não encontrado"));
+
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos/FT4-2026-000000"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Pedido não encontrado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
     @DisplayName("deve listar histórico por CNPJ")
     void deveListarHistorico() throws Exception {
         // ARRANGE
@@ -122,11 +185,29 @@ class PedidoControllerTest {
     }
 
     @Test
-    @DisplayName("deve rejeitar consulta de histórico sem CNPJ")
+    @DisplayName("deve mapear CNPJ inválido na consulta de histórico para 400 com ErroResponse")
+    void deveRejeitarHistoricoComCnpjInvalido() throws Exception {
+        // ARRANGE
+        when(pedidoService.listarPorCnpj("123"))
+                .thenThrow(new IllegalArgumentException("CNPJ deve conter 14 dígitos numéricos"));
+
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos").param("cnpj", "123"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("CNPJ deve conter 14 dígitos numéricos"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("deve rejeitar consulta de histórico sem CNPJ com 400 e ErroResponse")
     void deveRejeitarHistoricoSemCnpj() throws Exception {
         // ACT e ASSERT
         mockMvc.perform(get("/api/admin/pedidos"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("Parâmetro obrigatório ausente: cnpj"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(pedidoService, never()).listarPorCnpj(any());
     }
 

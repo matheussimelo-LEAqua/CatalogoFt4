@@ -1,7 +1,7 @@
 package com.devmatheusmelo.catalogoft4.controller;
 
-import static com.devmatheusmelo.catalogoft4.TestFixtures.fabrica;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,6 +54,20 @@ class FabricaControllerTest {
     }
 
     @Test
+    @DisplayName("deve buscar fábrica ativa por slug com status 200")
+    void deveBuscarFabricaPorSlug() throws Exception {
+        // ARRANGE
+        when(fabricaService.buscarAtivaPorSlug("shimano"))
+                .thenReturn(new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true));
+
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/fabricas/shimano"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(4))
+                .andExpect(jsonPath("$.slug").value("shimano"));
+    }
+
+    @Test
     @DisplayName("deve criar fábrica com status 201 e Location")
     void deveCriarFabrica() throws Exception {
         // ARRANGE
@@ -71,21 +85,24 @@ class FabricaControllerTest {
     }
 
     @Test
-    @DisplayName("deve rejeitar fábrica inválida sem chamar service")
+    @DisplayName("deve rejeitar fábrica inválida com ErroResponse sem chamar service")
     void deveRejeitarFabricaInvalida() throws Exception {
         // ARRANGE
-        CriarFabricaRequest request = new CriarFabricaRequest("", "", "Transmissão");
+        CriarFabricaRequest request = new CriarFabricaRequest("", "", "x".repeat(256));
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/fabricas")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(fabricaService, never()).criar(any());
     }
 
     @Test
-    @DisplayName("deve mapear fábrica inexistente para 404")
+    @DisplayName("deve mapear fábrica inexistente para 404 com ErroResponse")
     void deveMapearNaoEncontrada() throws Exception {
         // ARRANGE
         when(fabricaService.buscarAtivaPorSlug("inexistente"))
@@ -94,11 +111,13 @@ class FabricaControllerTest {
         // ACT e ASSERT
         mockMvc.perform(get("/api/fabricas/inexistente"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Fábrica não encontrada"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
-    @DisplayName("deve mapear slug duplicado para 409")
+    @DisplayName("deve mapear slug duplicado para 409 com ErroResponse")
     void deveMapearConflito() throws Exception {
         // ARRANGE
         when(fabricaService.criar(any())).thenThrow(new ConflitoDeDadosException("Slug duplicado"));
@@ -109,7 +128,32 @@ class FabricaControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value(409));
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.mensagem").value("Slug duplicado"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("deve ativar fábrica com status 204")
+    void deveAtivarFabrica() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/fabricas/4/ativar"))
+                .andExpect(status().isNoContent());
+        verify(fabricaService).ativar(4L);
+    }
+
+    @Test
+    @DisplayName("deve mapear 404 ao ativar fábrica inexistente")
+    void deveMapear404AoAtivarFabricaInexistente() throws Exception {
+        // ARRANGE
+        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada")).when(fabricaService).ativar(99L);
+
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/fabricas/99/ativar"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Fábrica não encontrada"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
@@ -119,5 +163,31 @@ class FabricaControllerTest {
         mockMvc.perform(patch("/api/admin/fabricas/4/desativar"))
                 .andExpect(status().isNoContent());
         verify(fabricaService).desativar(4L);
+    }
+
+    @Test
+    @DisplayName("deve mapear 404 ao desativar fábrica inexistente")
+    void deveMapear404AoDesativarFabricaInexistente() throws Exception {
+        // ARRANGE
+        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada")).when(fabricaService).desativar(99L);
+
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/fabricas/99/desativar"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.mensagem").value("Fábrica não encontrada"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("deve retornar 400 com ErroResponse para id com tipo inválido")
+    void deveRejeitarIdComTipoInvalido() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/fabricas/abc/ativar"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("Parâmetro inválido: id"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+        verify(fabricaService, never()).ativar(any());
     }
 }
