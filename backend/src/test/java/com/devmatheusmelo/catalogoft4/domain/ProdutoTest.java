@@ -14,7 +14,14 @@ class ProdutoTest {
     void deveAlternarEstadoDoProduto() {
         // ARRANGE
         Fabrica fabrica = new Fabrica("Absolute", "absolute", "Quadros");
-        Produto produto = new Produto("ABS-001", "Quadro MTB", "Alumínio 6061", new BigDecimal("899.90"), null, fabrica);
+        Produto produto = new Produto(
+                "ABS-001",
+                "Quadro MTB",
+                "Alumínio 6061",
+                new BigDecimal("899.90"),
+                null,
+                fabrica
+        );
 
         // ACT e ASSERT
         assertTrue(produto.isAtivo());

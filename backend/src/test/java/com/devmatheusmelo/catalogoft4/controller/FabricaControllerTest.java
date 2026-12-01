@@ -45,7 +45,8 @@ class FabricaControllerTest {
     @DisplayName("deve listar fábricas ativas com status 200")
     void deveListarFabricas() throws Exception {
         // ARRANGE
-        when(fabricaService.listarAtivas()).thenReturn(List.of(new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true)));
+        FabricaResponse response = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
+        when(fabricaService.listarAtivas()).thenReturn(List.of(response));
 
         // ACT e ASSERT
         mockMvc.perform(get("/api/fabricas"))
@@ -57,8 +58,8 @@ class FabricaControllerTest {
     @DisplayName("deve buscar fábrica ativa por slug com status 200")
     void deveBuscarFabricaPorSlug() throws Exception {
         // ARRANGE
-        when(fabricaService.buscarAtivaPorSlug("shimano"))
-                .thenReturn(new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true));
+        FabricaResponse response = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
+        when(fabricaService.buscarAtivaPorSlug("shimano")).thenReturn(response);
 
         // ACT e ASSERT
         mockMvc.perform(get("/api/fabricas/shimano"))
@@ -72,8 +73,8 @@ class FabricaControllerTest {
     void deveCriarFabrica() throws Exception {
         // ARRANGE
         CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
-        when(fabricaService.criar(any(CriarFabricaRequest.class)))
-                .thenReturn(new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true));
+        FabricaResponse response = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
+        when(fabricaService.criar(any(CriarFabricaRequest.class))).thenReturn(response);
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/fabricas")
@@ -146,7 +147,9 @@ class FabricaControllerTest {
     @DisplayName("deve mapear 404 ao ativar fábrica inexistente")
     void deveMapear404AoAtivarFabricaInexistente() throws Exception {
         // ARRANGE
-        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada")).when(fabricaService).ativar(99L);
+        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada"))
+                .when(fabricaService)
+                .ativar(99L);
 
         // ACT e ASSERT
         mockMvc.perform(patch("/api/admin/fabricas/99/ativar"))
@@ -169,7 +172,9 @@ class FabricaControllerTest {
     @DisplayName("deve mapear 404 ao desativar fábrica inexistente")
     void deveMapear404AoDesativarFabricaInexistente() throws Exception {
         // ARRANGE
-        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada")).when(fabricaService).desativar(99L);
+        doThrow(new RecursoNaoEncontradoException("Fábrica não encontrada"))
+                .when(fabricaService)
+                .desativar(99L);
 
         // ACT e ASSERT
         mockMvc.perform(patch("/api/admin/fabricas/99/desativar"))

@@ -6,8 +6,12 @@ import jakarta.validation.constraints.Positive;
 
 public record ItemPedidoRequest(
         @Schema(description = "Identificador do produto", example = "27")
-        @NotNull Long produtoId,
+        @NotNull
+        Long produtoId,
+
         @Schema(description = "Quantidade solicitada", example = "12")
-        @NotNull @Positive Integer quantidade
+        @NotNull
+        @Positive
+        Integer quantidade
 ) {
 }

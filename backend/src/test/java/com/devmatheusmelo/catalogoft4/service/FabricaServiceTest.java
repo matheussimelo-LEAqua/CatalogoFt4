@@ -38,7 +38,8 @@ class FabricaServiceTest {
     @DisplayName("deve listar fábricas ativas")
     void deveListarAtivas() {
         // ARRANGE
-        when(fabricaRepository.findByAtivaTrueOrderByNomeAsc()).thenReturn(List.of(fabrica(1L, "Absolute", "absolute")));
+        when(fabricaRepository.findByAtivaTrueOrderByNomeAsc())
+                .thenReturn(List.of(fabrica(1L, "Absolute", "absolute")));
 
         // ACT
         var resultado = service.listarAtivas();
@@ -51,7 +52,8 @@ class FabricaServiceTest {
     @DisplayName("deve buscar fábrica ativa normalizando slug")
     void deveBuscarAtivaPorSlugNormalizado() {
         // ARRANGE
-        when(fabricaRepository.findBySlugAndAtivaTrue("shimano")).thenReturn(Optional.of(fabrica(4L, "Shimano", "shimano")));
+        when(fabricaRepository.findBySlugAndAtivaTrue("shimano"))
+                .thenReturn(Optional.of(fabrica(4L, "Shimano", "shimano")));
 
         // ACT
         var resultado = service.buscarAtivaPorSlug("  SHIMANO  ");
@@ -65,10 +67,14 @@ class FabricaServiceTest {
     @DisplayName("deve lançar 404 ao buscar fábrica inexistente ou inativa por slug")
     void deveLancar404AoBuscarPorSlugInexistente() {
         // ARRANGE
-        when(fabricaRepository.findBySlugAndAtivaTrue("inexistente")).thenReturn(Optional.empty());
+        when(fabricaRepository.findBySlugAndAtivaTrue("inexistente"))
+                .thenReturn(Optional.empty());
 
         // ACT e ASSERT
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarAtivaPorSlug("inexistente"));
+        assertThrows(
+                RecursoNaoEncontradoException.class,
+                () -> service.buscarAtivaPorSlug("inexistente")
+        );
     }
 
     @Test
@@ -82,8 +88,10 @@ class FabricaServiceTest {
             return fabrica;
         });
 
+        CriarFabricaRequest request = new CriarFabricaRequest("  Shimano  ", "  SHIMANO  ", "   ");
+
         // ACT
-        var response = service.criar(new CriarFabricaRequest("  Shimano  ", "  SHIMANO  ", "   "));
+        var response = service.criar(request);
 
         // ASSERT
         assertEquals("Shimano", response.nome());
@@ -107,10 +115,10 @@ class FabricaServiceTest {
     void deveRejeitarSlugDuplicado() {
         // ARRANGE
         when(fabricaRepository.existsBySlug("shimano")).thenReturn(true);
+        CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
 
         // ACT e ASSERT
-        assertThrows(ConflitoDeDadosException.class,
-                () -> service.criar(new CriarFabricaRequest("Shimano", "shimano", "Transmissão")));
+        assertThrows(ConflitoDeDadosException.class, () -> service.criar(request));
     }
 
     @Test

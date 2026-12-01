@@ -21,7 +21,10 @@ public class FabricaService {
 
     @Transactional(readOnly = true)
     public List<FabricaResponse> listarAtivas() {
-        return fabricaRepository.findByAtivaTrueOrderByNomeAsc().stream().map(this::toResponse).toList();
+        return fabricaRepository.findByAtivaTrueOrderByNomeAsc()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -38,9 +41,14 @@ public class FabricaService {
         if (fabricaRepository.existsBySlug(slug)) {
             throw new ConflitoDeDadosException("Já existe uma fábrica com o slug informado");
         }
-        return toResponse(fabricaRepository.save(
-                new Fabrica(request.nome().trim(), slug, normalizarTextoOpcional(request.categoriaResumo()))
-        ));
+
+        Fabrica fabrica = new Fabrica(
+                request.nome().trim(),
+                slug,
+                normalizarTextoOpcional(request.categoriaResumo())
+        );
+
+        return toResponse(fabricaRepository.save(fabrica));
     }
 
     @Transactional
@@ -59,7 +67,13 @@ public class FabricaService {
     }
 
     private FabricaResponse toResponse(Fabrica fabrica) {
-        return new FabricaResponse(fabrica.getId(), fabrica.getNome(), fabrica.getSlug(), fabrica.getCategoriaResumo(), fabrica.isAtiva());
+        return new FabricaResponse(
+                fabrica.getId(),
+                fabrica.getNome(),
+                fabrica.getSlug(),
+                fabrica.getCategoriaResumo(),
+                fabrica.isAtiva()
+        );
     }
 
     private String normalizarSlug(String valor) {

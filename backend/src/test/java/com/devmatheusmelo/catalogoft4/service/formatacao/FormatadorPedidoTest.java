@@ -28,6 +28,7 @@ class FormatadorPedidoTest {
         Fabrica zefal2MesmoId = fabrica(1L, "Zefal", "zefal");
         Fabrica absolute1 = fabrica(2L, "Absolute", "absolute");
         Fabrica absolute2MesmoId = fabrica(2L, "Absolute", "absolute");
+
         Pedido pedido = pedido(null);
         pedido.adicionarItem(produto(10L, zefal1, "ZEF-GARRAFA", "Garrafa 750ml", null), 2);
         pedido.adicionarItem(produto(20L, absolute1, "ABS-GUIDAO", "Guidão MTB", new BigDecimal("79.90")), 1);
@@ -38,11 +39,18 @@ class FormatadorPedidoTest {
         List<GrupoFabricaPedidoResponse> grupos = formatador.agruparPorFabrica(pedido);
 
         // ASSERT
-        assertEquals(List.of("Absolute", "Zefal"), grupos.stream().map(GrupoFabricaPedidoResponse::fabricaNome).toList());
-        assertEquals(List.of("ABS-GUIDAO", "ABS-SELIM"),
-                grupos.get(0).itens().stream().map(ItemPedidoResponse::codigoSku).toList());
-        assertEquals(List.of("ZEF-GARRAFA", "ZEF-BOMBA"),
-                grupos.get(1).itens().stream().map(ItemPedidoResponse::codigoSku).toList());
+        assertEquals(
+                List.of("Absolute", "Zefal"),
+                grupos.stream().map(GrupoFabricaPedidoResponse::fabricaNome).toList()
+        );
+        assertEquals(
+                List.of("ABS-GUIDAO", "ABS-SELIM"),
+                grupos.get(0).itens().stream().map(ItemPedidoResponse::codigoSku).toList()
+        );
+        assertEquals(
+                List.of("ZEF-GARRAFA", "ZEF-BOMBA"),
+                grupos.get(1).itens().stream().map(ItemPedidoResponse::codigoSku).toList()
+        );
     }
 
     @Test
@@ -69,7 +77,10 @@ class FormatadorPedidoTest {
         // ARRANGE
         Fabrica fabrica = fabrica(1L, "Shimano", "shimano");
         Pedido pedido = pedido("Enviar na próxima visita");
-        pedido.adicionarItem(produto(10L, fabrica, "SHM-CS-HG51", "Cassete HG51", new BigDecimal("189.90")), 12);
+        pedido.adicionarItem(
+                produto(10L, fabrica, "SHM-CS-HG51", "Cassete HG51", new BigDecimal("189.90")),
+                12
+        );
 
         // ACT
         String mensagem = formatador.formatarMensagem(pedido);
@@ -99,7 +110,14 @@ class FormatadorPedidoTest {
     }
 
     private Pedido pedido(String observacoes) {
-        return new Pedido("FT4-2026-ABC123", "Ciclo Center", "04252011000110", "Mariana", "81999998888", observacoes,
-                LocalDateTime.of(2026, 1, 15, 14, 30));
+        return new Pedido(
+                "FT4-2026-ABC123",
+                "Ciclo Center",
+                "04252011000110",
+                "Mariana",
+                "81999998888",
+                observacoes,
+                LocalDateTime.of(2026, 1, 15, 14, 30)
+        );
     }
 }

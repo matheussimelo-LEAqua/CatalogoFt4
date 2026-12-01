@@ -55,9 +55,17 @@ class ProdutoServiceTest {
             return produto;
         });
 
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                " SHM-HG51 ",
+                " Cassete HG51 ",
+                "   ",
+                new BigDecimal("189.90"),
+                "   ",
+                4L
+        );
+
         // ACT
-        var response = service.criar(new CriarProdutoRequest(" SHM-HG51 ", " Cassete HG51 ", "   ",
-                new BigDecimal("189.90"), "   ", 4L));
+        var response = service.criar(request);
 
         // ASSERT
         assertEquals(27L, response.id());
@@ -76,9 +84,17 @@ class ProdutoServiceTest {
         when(fabricaRepository.findById(4L)).thenReturn(Optional.of(fabrica));
         when(produtoRepository.existsByFabricaIdAndCodigoSku(4L, "SHM-HG51")).thenReturn(true);
 
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete",
+                null,
+                null,
+                null,
+                4L
+        );
+
         // ACT e ASSERT
-        assertThrows(ConflitoDeDadosException.class, () -> service.criar(new CriarProdutoRequest("SHM-HG51", "Cassete",
-                null, null, null, 4L)));
+        assertThrows(ConflitoDeDadosException.class, () -> service.criar(request));
     }
 
     @Test
@@ -86,10 +102,17 @@ class ProdutoServiceTest {
     void deveRetornar404ParaFabricaInexistente() {
         // ARRANGE
         when(fabricaRepository.findById(99L)).thenReturn(Optional.empty());
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SKU-1",
+                "Pedal",
+                null,
+                null,
+                null,
+                99L
+        );
 
         // ACT e ASSERT
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.criar(new CriarProdutoRequest("SKU-1", "Pedal",
-                null, null, null, 99L)));
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.criar(request));
     }
 
     @Test
@@ -97,8 +120,8 @@ class ProdutoServiceTest {
     void deveBuscarProdutosAtivos() {
         // ARRANGE
         Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
-        when(produtoRepository.buscarAtivos(4L, "cassete")).thenReturn(
-                List.of(produto(27L, fabrica, "SHM-HG51", "Cassete", null)));
+        when(produtoRepository.buscarAtivos(4L, "cassete"))
+                .thenReturn(List.of(produto(27L, fabrica, "SHM-HG51", "Cassete", null)));
 
         // ACT
         var resultado = service.buscarAtivos(4L, "  CaSsEtE ");

@@ -49,7 +49,9 @@ class ProdutoControllerTest {
         when(produtoService.buscarAtivos(4L, "cassete")).thenReturn(List.of(produtoResponse()));
 
         // ACT e ASSERT
-        mockMvc.perform(get("/api/produtos").param("fabricaId", "4").param("q", "cassete"))
+        mockMvc.perform(get("/api/produtos")
+                        .param("fabricaId", "4")
+                        .param("q", "cassete"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigoSku").value("SHM-HG51"));
     }
@@ -58,8 +60,14 @@ class ProdutoControllerTest {
     @DisplayName("deve criar produto com status 201 e Location")
     void deveCriarProduto() throws Exception {
         // ARRANGE
-        CriarProdutoRequest request = new CriarProdutoRequest("SHM-HG51", "Cassete HG51", "10 velocidades",
-                new BigDecimal("189.90"), null, 4L);
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete HG51",
+                "10 velocidades",
+                new BigDecimal("189.90"),
+                null,
+                4L
+        );
         when(produtoService.criar(any())).thenReturn(produtoResponse());
 
         // ACT e ASSERT
@@ -75,7 +83,14 @@ class ProdutoControllerTest {
     @DisplayName("deve rejeitar produto inválido com ErroResponse sem chamar service")
     void deveRejeitarProdutoInvalido() throws Exception {
         // ARRANGE
-        CriarProdutoRequest request = new CriarProdutoRequest("", "", null, new BigDecimal("10.999"), null, 0L);
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "",
+                "",
+                null,
+                new BigDecimal("10.999"),
+                null,
+                0L
+        );
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/produtos")
@@ -92,8 +107,16 @@ class ProdutoControllerTest {
     @DisplayName("deve mapear fábrica ausente para 404 com ErroResponse")
     void deveMapearFabricaAusente() throws Exception {
         // ARRANGE
-        when(produtoService.criar(any())).thenThrow(new RecursoNaoEncontradoException("Fábrica não encontrada"));
-        CriarProdutoRequest request = new CriarProdutoRequest("SHM-HG51", "Cassete HG51", null, null, null, 99L);
+        when(produtoService.criar(any()))
+                .thenThrow(new RecursoNaoEncontradoException("Fábrica não encontrada"));
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete HG51",
+                null,
+                null,
+                null,
+                99L
+        );
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/produtos")
@@ -110,7 +133,14 @@ class ProdutoControllerTest {
     void deveMapearSkuDuplicado() throws Exception {
         // ARRANGE
         when(produtoService.criar(any())).thenThrow(new ConflitoDeDadosException("SKU duplicado"));
-        CriarProdutoRequest request = new CriarProdutoRequest("SHM-HG51", "Cassete HG51", null, null, null, 4L);
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete HG51",
+                null,
+                null,
+                null,
+                4L
+        );
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/produtos")
@@ -135,7 +165,9 @@ class ProdutoControllerTest {
     @DisplayName("deve mapear 404 ao ativar produto inexistente")
     void deveMapear404AoAtivarProdutoInexistente() throws Exception {
         // ARRANGE
-        doThrow(new RecursoNaoEncontradoException("Produto não encontrado")).when(produtoService).ativar(99L);
+        doThrow(new RecursoNaoEncontradoException("Produto não encontrado"))
+                .when(produtoService)
+                .ativar(99L);
 
         // ACT e ASSERT
         mockMvc.perform(patch("/api/admin/produtos/99/ativar"))
@@ -158,7 +190,9 @@ class ProdutoControllerTest {
     @DisplayName("deve mapear 404 ao desativar produto inexistente")
     void deveMapear404AoDesativarProdutoInexistente() throws Exception {
         // ARRANGE
-        doThrow(new RecursoNaoEncontradoException("Produto não encontrado")).when(produtoService).desativar(99L);
+        doThrow(new RecursoNaoEncontradoException("Produto não encontrado"))
+                .when(produtoService)
+                .desativar(99L);
 
         // ACT e ASSERT
         mockMvc.perform(patch("/api/admin/produtos/99/desativar"))
@@ -169,7 +203,17 @@ class ProdutoControllerTest {
     }
 
     private ProdutoResponse produtoResponse() {
-        return new ProdutoResponse(27L, "SHM-HG51", "Cassete HG51", "10 velocidades", new BigDecimal("189.90"), null,
-                true, 4L, "Shimano", "shimano");
+        return new ProdutoResponse(
+                27L,
+                "SHM-HG51",
+                "Cassete HG51",
+                "10 velocidades",
+                new BigDecimal("189.90"),
+                null,
+                true,
+                4L,
+                "Shimano",
+                "shimano"
+        );
     }
 }

@@ -60,8 +60,14 @@ class PedidoControllerTest {
     @DisplayName("deve rejeitar CNPJ inválido com ErroResponse sem chamar service")
     void deveRejeitarCnpjInvalido() throws Exception {
         // ARRANGE
-        CriarPedidoRequest request = new CriarPedidoRequest("Ciclo Center", "123", "Mariana", "81999998888", null,
-                List.of(new ItemPedidoRequest(27L, 1)));
+        CriarPedidoRequest request = new CriarPedidoRequest(
+                "Ciclo Center",
+                "123",
+                "Mariana",
+                "81999998888",
+                null,
+                List.of(new ItemPedidoRequest(27L, 1))
+        );
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/pedidos")
@@ -117,7 +123,8 @@ class PedidoControllerTest {
     @DisplayName("deve mapear produto inexistente para 404 com ErroResponse")
     void deveMapearProdutoInexistente() throws Exception {
         // ARRANGE
-        when(pedidoService.criar(any())).thenThrow(new RecursoNaoEncontradoException("Produto não encontrado"));
+        when(pedidoService.criar(any()))
+                .thenThrow(new RecursoNaoEncontradoException("Produto não encontrado"));
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/pedidos")
@@ -212,12 +219,28 @@ class PedidoControllerTest {
     }
 
     private CriarPedidoRequest requestValido() {
-        return new CriarPedidoRequest("Ciclo Center", "04.252.011/0001-10", "Mariana", "81999998888", null,
-                List.of(new ItemPedidoRequest(27L, 2)));
+        return new CriarPedidoRequest(
+                "Ciclo Center",
+                "04.252.011/0001-10",
+                "Mariana",
+                "81999998888",
+                null,
+                List.of(new ItemPedidoRequest(27L, 2))
+        );
     }
 
     private PedidoResponse pedidoResponse() {
-        return new PedidoResponse(81L, "FT4-2026-ABC123", "Ciclo Center", "04252011000110", "Mariana", "81999998888",
-                null, LocalDateTime.of(2026, 1, 15, 14, 30), List.of(), "Pré-pedido FT4-2026-ABC123");
+        return new PedidoResponse(
+                81L,
+                "FT4-2026-ABC123",
+                "Ciclo Center",
+                "04252011000110",
+                "Mariana",
+                "81999998888",
+                null,
+                LocalDateTime.of(2026, 1, 15, 14, 30),
+                List.of(),
+                "Pré-pedido FT4-2026-ABC123"
+        );
     }
 }

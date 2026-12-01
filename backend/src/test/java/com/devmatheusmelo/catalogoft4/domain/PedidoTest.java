@@ -16,7 +16,14 @@ class PedidoTest {
     void deveGuardarSnapshotDePreco() {
         // ARRANGE
         Fabrica fabrica = new Fabrica("SRAM", "sram", "Transmissão");
-        Produto produto = new Produto("SRM-CAS-12", "Cassete Eagle", "12 velocidades", new BigDecimal("499.90"), null, fabrica);
+        Produto produto = new Produto(
+                "SRM-CAS-12",
+                "Cassete Eagle",
+                "12 velocidades",
+                new BigDecimal("499.90"),
+                null,
+                fabrica
+        );
         Pedido pedido = pedido();
 
         // ACT
@@ -31,8 +38,8 @@ class PedidoTest {
     @DisplayName("deve permitir item sem snapshot de preço")
     void devePermitirPrecoNulo() {
         // ARRANGE
-        Produto produto = new Produto("GEN-CAM-29", "Câmara de ar", "Aro 29", null, null,
-                new Fabrica("Genérica", "generica", "Acessórios"));
+        Fabrica fabrica = new Fabrica("Genérica", "generica", "Acessórios");
+        Produto produto = new Produto("GEN-CAM-29", "Câmara de ar", "Aro 29", null, null, fabrica);
         Pedido pedido = pedido();
 
         // ACT
@@ -47,7 +54,8 @@ class PedidoTest {
     void deveValidarItem() {
         // ARRANGE
         Pedido pedido = pedido();
-        Produto produto = new Produto("SKU-1", "Pedal", "Plataforma", null, null, new Fabrica("Wellgo", "wellgo", "Pedais"));
+        Fabrica fabrica = new Fabrica("Wellgo", "wellgo", "Pedais");
+        Produto produto = new Produto("SKU-1", "Pedal", "Plataforma", null, null, fabrica);
 
         // ACT e ASSERT
         assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(null, 1));
@@ -61,8 +69,9 @@ class PedidoTest {
     void deveExporItensImutaveis() {
         // ARRANGE
         Pedido pedido = pedido();
-        pedido.adicionarItem(new Produto("SKU-1", "Pedal", "Plataforma", null, null,
-                new Fabrica("Wellgo", "wellgo", "Pedais")), 1);
+        Fabrica fabrica = new Fabrica("Wellgo", "wellgo", "Pedais");
+        Produto produto = new Produto("SKU-1", "Pedal", "Plataforma", null, null, fabrica);
+        pedido.adicionarItem(produto, 1);
 
         // ACT e ASSERT
         assertThrows(UnsupportedOperationException.class, () -> pedido.getItens().clear());
@@ -70,7 +79,14 @@ class PedidoTest {
     }
 
     private Pedido pedido() {
-        return new Pedido("FT4-2026-ABC123", "Ciclo Center", "04252011000110", "Mariana", "81999998888", null,
-                LocalDateTime.of(2026, 1, 15, 14, 30));
+        return new Pedido(
+                "FT4-2026-ABC123",
+                "Ciclo Center",
+                "04252011000110",
+                "Mariana",
+                "81999998888",
+                null,
+                LocalDateTime.of(2026, 1, 15, 14, 30)
+        );
     }
 }

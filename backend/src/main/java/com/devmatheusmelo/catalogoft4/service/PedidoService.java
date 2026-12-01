@@ -27,6 +27,7 @@ public class PedidoService {
 
     private static final String ALFABETO_PROTOCOLO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final int MAX_TENTATIVAS_PROTOCOLO = 10;
+
     private final PedidoRepository pedidoRepository;
     private final ProdutoRepository produtoRepository;
     private final FormatadorPedido formatadorPedido = new FormatadorPedido();
@@ -34,18 +35,32 @@ public class PedidoService {
 
     @Transactional
     public PedidoResponse criar(CriarPedidoRequest request) {
-        Map<Long, Integer> quantidades = request.itens().stream()
-                .collect(Collectors.toMap(ItemPedidoRequest::produtoId, ItemPedidoRequest::quantidade, Integer::sum, LinkedHashMap::new));
-        List<Produto> produtos = produtoRepository.findAllByIdWithFabrica(quantidades.keySet().stream().toList());
-        Map<Long, Produto> porId = produtos.stream().collect(Collectors.toMap(Produto::getId, produto -> produto));
+        Map<Long, Integer> quantidades = request.itens()
+                .stream()
+                .collect(Collectors.toMap(
+                        ItemPedidoRequest::produtoId,
+                        ItemPedidoRequest::quantidade,
+                        Integer::sum,
+                        LinkedHashMap::new
+                ));
+
+        List<Produto> produtos = produtoRepository.findAllByIdWithFabrica(
+                quantidades.keySet().stream().toList()
+        );
+        Map<Long, Produto> porId = produtos.stream()
+                .collect(Collectors.toMap(Produto::getId, produto -> produto));
+
         for (Long produtoId : quantidades.keySet()) {
             if (!porId.containsKey(produtoId)) {
                 throw new RecursoNaoEncontradoException("Produto não encontrado: " + produtoId);
             }
         }
+
         for (Produto produto : produtos) {
             if (!produto.isAtivo() || !produto.getFabrica().isAtiva()) {
-                throw new ConflitoDeDadosException("Produto ou fábrica inativo para o produto: " + produto.getId());
+                throw new ConflitoDeDadosException(
+                        "Produto ou fábrica inativo para o produto: " + produto.getId()
+                );
             }
         }
 
@@ -58,7 +73,11 @@ public class PedidoService {
                 normalizarTextoOpcional(request.observacoes()),
                 LocalDateTime.now()
         );
-        quantidades.forEach((produtoId, quantidade) -> pedido.adicionarItem(porId.get(produtoId), quantidade));
+
+        quantidades.forEach((produtoId, quantidade) ->
+                pedido.adicionarItem(porId.get(produtoId), quantidade)
+        );
+
         return toResponse(pedidoRepository.save(pedido));
     }
 
@@ -72,27 +91,42 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public List<PedidoResponse> listarPorCnpj(String cnpj) {
         String normalizado = normalizarCnpj(cnpj);
-        return pedidoRepository.findByCnpjOrderByCriadoEmDesc(normalizado).stream().map(this::toResponse).toList();
+        return pedidoRepository.findByCnpjOrderByCriadoEmDesc(normalizado)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     private PedidoResponse toResponse(Pedido pedido) {
-        return new PedidoResponse(pedido.getId(), pedido.getProtocolo(), pedido.getNomeLoja(), pedido.getCnpj(),
-                pedido.getNomeComprador(), pedido.getWhatsapp(), pedido.getObservacoes(), pedido.getCriadoEm(),
-                formatadorPedido.agruparPorFabrica(pedido), formatadorPedido.formatarMensagem(pedido));
+        return new PedidoResponse(
+                pedido.getId(),
+                pedido.getProtocolo(),
+                pedido.getNomeLoja(),
+                pedido.getCnpj(),
+                pedido.getNomeComprador(),
+                pedido.getWhatsapp(),
+                pedido.getObservacoes(),
+                pedido.getCriadoEm(),
+                formatadorPedido.agruparPorFabrica(pedido),
+                formatadorPedido.formatarMensagem(pedido)
+        );
     }
 
     private String gerarProtocolo() {
         for (int tentativa = 0; tentativa < MAX_TENTATIVAS_PROTOCOLO; tentativa++) {
             StringBuilder sufixo = new StringBuilder(6);
             for (int i = 0; i < 6; i++) {
-                sufixo.append(ALFABETO_PROTOCOLO.charAt(random.nextInt(ALFABETO_PROTOCOLO.length())));
+                int indice = random.nextInt(ALFABETO_PROTOCOLO.length());
+                sufixo.append(ALFABETO_PROTOCOLO.charAt(indice));
             }
             String protocolo = "FT4-" + LocalDate.now().getYear() + "-" + sufixo;
             if (!pedidoRepository.existsByProtocolo(protocolo)) {
                 return protocolo;
             }
         }
-        throw new IllegalStateException("Não foi possível gerar um protocolo único após " + MAX_TENTATIVAS_PROTOCOLO + " tentativas");
+        throw new IllegalStateException(
+                "Não foi possível gerar um protocolo único após " + MAX_TENTATIVAS_PROTOCOLO + " tentativas"
+        );
     }
 
     private String normalizarTextoOpcional(String valor) {

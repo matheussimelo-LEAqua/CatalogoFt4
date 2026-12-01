@@ -25,17 +25,21 @@ public class ProdutoService {
     public List<ProdutoResponse> buscarAtivos(Long fabricaId, String q) {
         String termo = (q == null || q.isBlank()) ? "" : q.trim().toLowerCase(Locale.ROOT);
         return produtoRepository.buscarAtivos(fabricaId, termo)
-                .stream().map(this::toResponse).toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional
     public ProdutoResponse criar(CriarProdutoRequest request) {
         Fabrica fabrica = fabricaRepository.findById(request.fabricaId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fábrica não encontrada"));
+
         String sku = request.codigoSku().trim();
         if (produtoRepository.existsByFabricaIdAndCodigoSku(fabrica.getId(), sku)) {
             throw new ConflitoDeDadosException("Já existe um produto com este SKU na fábrica");
         }
+
         Produto produto = new Produto(
                 sku,
                 request.nome().trim(),
@@ -44,6 +48,7 @@ public class ProdutoService {
                 normalizarTextoOpcional(request.imagemUrl()),
                 fabrica
         );
+
         return toResponse(produtoRepository.save(produto));
     }
 
@@ -64,8 +69,18 @@ public class ProdutoService {
 
     private ProdutoResponse toResponse(Produto produto) {
         Fabrica fabrica = produto.getFabrica();
-        return new ProdutoResponse(produto.getId(), produto.getCodigoSku(), produto.getNome(), produto.getEspecificacoes(),
-                produto.getPreco(), produto.getImagemUrl(), produto.isAtivo(), fabrica.getId(), fabrica.getNome(), fabrica.getSlug());
+        return new ProdutoResponse(
+                produto.getId(),
+                produto.getCodigoSku(),
+                produto.getNome(),
+                produto.getEspecificacoes(),
+                produto.getPreco(),
+                produto.getImagemUrl(),
+                produto.isAtivo(),
+                fabrica.getId(),
+                fabrica.getNome(),
+                fabrica.getSlug()
+        );
     }
 
     private String normalizarTextoOpcional(String valor) {

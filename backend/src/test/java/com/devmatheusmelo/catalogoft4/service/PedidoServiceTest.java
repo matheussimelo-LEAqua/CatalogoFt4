@@ -53,8 +53,15 @@ class PedidoServiceTest {
         when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
         when(pedidoRepository.existsByProtocolo(any())).thenReturn(false);
         when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        CriarPedidoRequest request = new CriarPedidoRequest("Ciclo Center", "04.252.011/0001-10", "Mariana",
-                "81999998888", "   ", List.of(new ItemPedidoRequest(27L, 2), new ItemPedidoRequest(27L, 3)));
+
+        CriarPedidoRequest request = new CriarPedidoRequest(
+                "Ciclo Center",
+                "04.252.011/0001-10",
+                "Mariana",
+                "81999998888",
+                "   ",
+                List.of(new ItemPedidoRequest(27L, 2), new ItemPedidoRequest(27L, 3))
+        );
 
         // ACT
         var response = service.criar(request);
@@ -79,8 +86,10 @@ class PedidoServiceTest {
         when(pedidoRepository.existsByProtocolo(any())).thenReturn(true, false);
         when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
+        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)));
+
         // ACT
-        var response = service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1))));
+        var response = service.criar(request);
 
         // ASSERT
         verify(pedidoRepository, times(2)).existsByProtocolo(any());
@@ -96,8 +105,10 @@ class PedidoServiceTest {
         when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
         when(pedidoRepository.existsByProtocolo(any())).thenReturn(true);
 
+        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)));
+
         // ACT e ASSERT
-        assertThrows(IllegalStateException.class, () -> service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)))));
+        assertThrows(IllegalStateException.class, () -> service.criar(request));
         verify(pedidoRepository, times(10)).existsByProtocolo(any());
         verify(pedidoRepository, never()).save(any());
     }
@@ -107,9 +118,10 @@ class PedidoServiceTest {
     void deveLancar404ParaProdutoInexistente() {
         // ARRANGE
         when(produtoRepository.findAllByIdWithFabrica(List.of(999L))).thenReturn(List.of());
+        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(999L, 1)));
 
         // ACT e ASSERT
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.criar(pedidoRequest(List.of(new ItemPedidoRequest(999L, 1)))));
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.criar(request));
         verify(pedidoRepository, never()).save(any());
     }
 
@@ -122,8 +134,10 @@ class PedidoServiceTest {
         produto.desativar();
         when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
 
+        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)));
+
         // ACT e ASSERT
-        assertThrows(ConflitoDeDadosException.class, () -> service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)))));
+        assertThrows(ConflitoDeDadosException.class, () -> service.criar(request));
     }
 
     @Test
@@ -135,16 +149,25 @@ class PedidoServiceTest {
         Produto produto = produto(27L, fabrica, "SHM-HG51", "Cassete HG51", null);
         when(produtoRepository.findAllByIdWithFabrica(List.of(27L))).thenReturn(List.of(produto));
 
+        CriarPedidoRequest request = pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)));
+
         // ACT e ASSERT
-        assertThrows(ConflitoDeDadosException.class, () -> service.criar(pedidoRequest(List.of(new ItemPedidoRequest(27L, 1)))));
+        assertThrows(ConflitoDeDadosException.class, () -> service.criar(request));
     }
 
     @Test
     @DisplayName("deve consultar pedido por protocolo")
     void deveBuscarPorProtocolo() {
         // ARRANGE
-        Pedido pedido = new Pedido("FT4-2026-ABC123", "Ciclo Center", "04252011000110", "Mariana", "81999998888", null,
-                LocalDateTime.of(2026, 1, 15, 14, 30));
+        Pedido pedido = new Pedido(
+                "FT4-2026-ABC123",
+                "Ciclo Center",
+                "04252011000110",
+                "Mariana",
+                "81999998888",
+                null,
+                LocalDateTime.of(2026, 1, 15, 14, 30)
+        );
         when(pedidoRepository.findByProtocolo("FT4-2026-ABC123")).thenReturn(Optional.of(pedido));
 
         // ACT
@@ -161,7 +184,10 @@ class PedidoServiceTest {
         when(pedidoRepository.findByProtocolo("FT4-2026-000000")).thenReturn(Optional.empty());
 
         // ACT e ASSERT
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarPorProtocolo("FT4-2026-000000"));
+        assertThrows(
+                RecursoNaoEncontradoException.class,
+                () -> service.buscarPorProtocolo("FT4-2026-000000")
+        );
     }
 
     @Test
@@ -189,6 +215,13 @@ class PedidoServiceTest {
     }
 
     private CriarPedidoRequest pedidoRequest(List<ItemPedidoRequest> itens) {
-        return new CriarPedidoRequest("Ciclo Center", "04.252.011/0001-10", "Mariana", "81999998888", null, itens);
+        return new CriarPedidoRequest(
+                "Ciclo Center",
+                "04.252.011/0001-10",
+                "Mariana",
+                "81999998888",
+                null,
+                itens
+        );
     }
 }
