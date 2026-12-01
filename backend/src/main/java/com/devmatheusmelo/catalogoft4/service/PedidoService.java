@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PedidoService {
 
     private static final String ALFABETO_PROTOCOLO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final int MAX_TENTATIVAS_PROTOCOLO = 10;
     private final PedidoRepository pedidoRepository;
     private final ProdutoRepository produtoRepository;
     private final FormatadorPedido formatadorPedido = new FormatadorPedido();
@@ -48,8 +49,15 @@ public class PedidoService {
             }
         }
 
-        Pedido pedido = new Pedido(gerarProtocolo(), request.nomeLoja().trim(), normalizarCnpj(request.cnpj()),
-                request.nomeComprador().trim(), request.whatsapp().trim(), request.observacoes(), LocalDateTime.now());
+        Pedido pedido = new Pedido(
+                gerarProtocolo(),
+                request.nomeLoja().trim(),
+                normalizarCnpj(request.cnpj()),
+                request.nomeComprador().trim(),
+                request.whatsapp().trim(),
+                normalizarTextoOpcional(request.observacoes()),
+                LocalDateTime.now()
+        );
         quantidades.forEach((produtoId, quantidade) -> pedido.adicionarItem(porId.get(produtoId), quantidade));
         return toResponse(pedidoRepository.save(pedido));
     }
@@ -74,15 +82,25 @@ public class PedidoService {
     }
 
     private String gerarProtocolo() {
-        String protocolo;
-        do {
+        for (int tentativa = 0; tentativa < MAX_TENTATIVAS_PROTOCOLO; tentativa++) {
             StringBuilder sufixo = new StringBuilder(6);
             for (int i = 0; i < 6; i++) {
                 sufixo.append(ALFABETO_PROTOCOLO.charAt(random.nextInt(ALFABETO_PROTOCOLO.length())));
             }
-            protocolo = "FT4-" + LocalDate.now().getYear() + "-" + sufixo;
-        } while (pedidoRepository.existsByProtocolo(protocolo));
-        return protocolo;
+            String protocolo = "FT4-" + LocalDate.now().getYear() + "-" + sufixo;
+            if (!pedidoRepository.existsByProtocolo(protocolo)) {
+                return protocolo;
+            }
+        }
+        throw new IllegalStateException("Não foi possível gerar um protocolo único após " + MAX_TENTATIVAS_PROTOCOLO + " tentativas");
+    }
+
+    private String normalizarTextoOpcional(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String normalizado = valor.trim();
+        return normalizado.isEmpty() ? null : normalizado;
     }
 
     private String normalizarCnpj(String cnpj) {

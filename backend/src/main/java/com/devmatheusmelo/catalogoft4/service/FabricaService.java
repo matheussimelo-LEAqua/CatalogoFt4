@@ -26,7 +26,8 @@ public class FabricaService {
 
     @Transactional(readOnly = true)
     public FabricaResponse buscarAtivaPorSlug(String slug) {
-        return fabricaRepository.findBySlugAndAtivaTrue(slug)
+        String slugNormalizado = slug == null ? "" : slug.trim().toLowerCase(Locale.ROOT);
+        return fabricaRepository.findBySlugAndAtivaTrue(slugNormalizado)
                 .map(this::toResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fábrica não encontrada"));
     }
@@ -37,7 +38,9 @@ public class FabricaService {
         if (fabricaRepository.existsBySlug(slug)) {
             throw new ConflitoDeDadosException("Já existe uma fábrica com o slug informado");
         }
-        return toResponse(fabricaRepository.save(new Fabrica(request.nome().trim(), slug, request.categoriaResumo())));
+        return toResponse(fabricaRepository.save(
+                new Fabrica(request.nome().trim(), slug, normalizarTextoOpcional(request.categoriaResumo()))
+        ));
     }
 
     @Transactional
@@ -68,5 +71,13 @@ public class FabricaService {
             throw new IllegalArgumentException("Slug deve conter caracteres válidos");
         }
         return slug;
+    }
+
+    private String normalizarTextoOpcional(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String normalizado = valor.trim();
+        return normalizado.isEmpty() ? null : normalizado;
     }
 }

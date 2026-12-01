@@ -4,10 +4,13 @@ import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,13 +33,39 @@ public class GlobalExceptionHandler {
         String mensagem = exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
+        if (mensagem.isBlank()) {
+            mensagem = exception.getBindingResult().getAllErrors().stream()
+                    .map(error -> error.getDefaultMessage())
+                    .collect(Collectors.joining("; "));
+        }
         return erro(HttpStatus.BAD_REQUEST, mensagem);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroResponse violacaoDeRestricao(ConstraintViolationException exception) {
-        return erro(HttpStatus.BAD_REQUEST, exception.getMessage());
+        String mensagem = exception.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .collect(Collectors.joining("; "));
+        return erro(HttpStatus.BAD_REQUEST, mensagem.isBlank() ? exception.getMessage() : mensagem);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroResponse parametroAusente(MissingServletRequestParameterException exception) {
+        return erro(HttpStatus.BAD_REQUEST, "Parâmetro obrigatório ausente: " + exception.getParameterName());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroResponse tipoDeParametroInvalido(MethodArgumentTypeMismatchException exception) {
+        return erro(HttpStatus.BAD_REQUEST, "Parâmetro inválido: " + exception.getName());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroResponse corpoIlegivel(HttpMessageNotReadableException exception) {
+        return erro(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido ou malformado");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

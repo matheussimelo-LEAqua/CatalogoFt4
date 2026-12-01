@@ -9,6 +9,7 @@ import com.devmatheusmelo.catalogoft4.exception.RecursoNaoEncontradoException;
 import com.devmatheusmelo.catalogoft4.repository.FabricaRepository;
 import com.devmatheusmelo.catalogoft4.repository.ProdutoRepository;
 import java.util.List;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +23,8 @@ public class ProdutoService {
 
     @Transactional(readOnly = true)
     public List<ProdutoResponse> buscarAtivos(Long fabricaId, String q) {
-        return produtoRepository.buscarAtivos(fabricaId, q == null ? null : q.trim())
+        String termo = (q == null || q.isBlank()) ? "" : q.trim().toLowerCase(Locale.ROOT);
+        return produtoRepository.buscarAtivos(fabricaId, termo)
                 .stream().map(this::toResponse).toList();
     }
 
@@ -34,7 +36,14 @@ public class ProdutoService {
         if (produtoRepository.existsByFabricaIdAndCodigoSku(fabrica.getId(), sku)) {
             throw new ConflitoDeDadosException("Já existe um produto com este SKU na fábrica");
         }
-        Produto produto = new Produto(sku, request.nome().trim(), request.especificacoes(), request.preco(), request.imagemUrl(), fabrica);
+        Produto produto = new Produto(
+                sku,
+                request.nome().trim(),
+                normalizarTextoOpcional(request.especificacoes()),
+                request.preco(),
+                normalizarTextoOpcional(request.imagemUrl()),
+                fabrica
+        );
         return toResponse(produtoRepository.save(produto));
     }
 
@@ -57,5 +66,13 @@ public class ProdutoService {
         Fabrica fabrica = produto.getFabrica();
         return new ProdutoResponse(produto.getId(), produto.getCodigoSku(), produto.getNome(), produto.getEspecificacoes(),
                 produto.getPreco(), produto.getImagemUrl(), produto.isAtivo(), fabrica.getId(), fabrica.getNome(), fabrica.getSlug());
+    }
+
+    private String normalizarTextoOpcional(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String normalizado = valor.trim();
+        return normalizado.isEmpty() ? null : normalizado;
     }
 }

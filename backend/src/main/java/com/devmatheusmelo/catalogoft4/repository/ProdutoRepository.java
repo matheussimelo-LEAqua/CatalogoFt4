@@ -26,11 +26,10 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
               AND f.ativa = true
               AND (:fabricaId IS NULL OR f.id = :fabricaId)
               AND (
-                    :q IS NULL
-                    OR LOWER(:q) = ''
-                    OR LOWER(p.nome) LIKE LOWER(CONCAT('%', :q, '%'))
-                    OR LOWER(p.codigoSku) LIKE LOWER(CONCAT('%', :q, '%'))
-                    OR LOWER(COALESCE(p.especificacoes, '')) LIKE LOWER(CONCAT('%', :q, '%'))
+                    :q = ''
+                    OR LOWER(p.nome) LIKE CONCAT('%', :q, '%')
+                    OR LOWER(p.codigoSku) LIKE CONCAT('%', :q, '%')
+                    OR LOWER(COALESCE(p.especificacoes, '')) LIKE CONCAT('%', :q, '%')
               )
             ORDER BY p.nome ASC
             """)

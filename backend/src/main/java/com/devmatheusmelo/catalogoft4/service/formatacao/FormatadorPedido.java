@@ -12,17 +12,32 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class FormatadorPedido {
 
     public List<GrupoFabricaPedidoResponse> agruparPorFabrica(Pedido pedido) {
-        Map<Fabrica, List<ItemPedido>> agrupados = pedido.getItens().stream()
-                .collect(java.util.stream.Collectors.groupingBy(item -> item.getProduto().getFabrica(), LinkedHashMap::new, java.util.stream.Collectors.toList()));
-        return agrupados.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparing(Fabrica::getNome, String.CASE_INSENSITIVE_ORDER)))
-                .map(entry -> new GrupoFabricaPedidoResponse(entry.getKey().getId(), entry.getKey().getNome(),
-                        entry.getValue().stream().map(this::toItemResponse).toList()))
+        Map<Object, List<ItemPedido>> agrupados = pedido.getItens().stream()
+                .collect(Collectors.groupingBy(
+                        item -> chaveFabrica(item.getProduto().getFabrica()),
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+        return agrupados.values().stream()
+                .map(itensDaFabrica -> {
+                    Fabrica fabrica = itensDaFabrica.getFirst().getProduto().getFabrica();
+                    return new GrupoFabricaPedidoResponse(
+                            fabrica.getId(),
+                            fabrica.getNome(),
+                            itensDaFabrica.stream().map(this::toItemResponse).toList()
+                    );
+                })
+                .sorted(Comparator.comparing(GrupoFabricaPedidoResponse::fabricaNome, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    private Object chaveFabrica(Fabrica fabrica) {
+        return fabrica.getId() != null ? fabrica.getId() : fabrica;
     }
 
     public String formatarMensagem(Pedido pedido) {
