@@ -1,0 +1,39 @@
+### IntelliJ IDEA & VS Code ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.vscode/
+
+### Java & Maven ###
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+!**/src/main/**/target/
+!**/src/test/**/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+### Variáveis de Ambiente e Segredos ###
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-local.yml
+**/application-dev.properties
+**/application-dev.yml
+
+### Frontend (Node / Angular / Vite) ###
+node_modules/
+dist/
+.angular/
+.cache/
+
+### Sistema Operacional ###
+.DS_Store
+Thumbs.db
+*~
