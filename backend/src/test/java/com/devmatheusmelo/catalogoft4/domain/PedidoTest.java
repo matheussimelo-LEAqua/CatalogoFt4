@@ -1,0 +1,74 @@
+package com.devmatheusmelo.catalogoft4.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class PedidoTest {
+
+    @Test
+    @DisplayName("deve guardar o snapshot do preço unitário preenchido")
+    void deveGuardarSnapshotDePreco() {
+        // ARRANGE
+        Fabrica fabrica = new Fabrica("SRAM", "sram", "Transmissão");
+        Produto produto = new Produto("SRM-CAS-12", "Cassete Eagle", "12 velocidades", new BigDecimal("499.90"), null, fabrica);
+        Pedido pedido = pedido();
+
+        // ACT
+        pedido.adicionarItem(produto, 3);
+
+        // ASSERT
+        assertEquals(new BigDecimal("499.90"), pedido.getItens().getFirst().getPrecoUnitario());
+        assertEquals(3, pedido.getItens().getFirst().getQuantidade());
+    }
+
+    @Test
+    @DisplayName("deve permitir item sem snapshot de preço")
+    void devePermitirPrecoNulo() {
+        // ARRANGE
+        Produto produto = new Produto("GEN-CAM-29", "Câmara de ar", "Aro 29", null, null,
+                new Fabrica("Genérica", "generica", "Acessórios"));
+        Pedido pedido = pedido();
+
+        // ACT
+        pedido.adicionarItem(produto, 1);
+
+        // ASSERT
+        assertEquals(null, pedido.getItens().getFirst().getPrecoUnitario());
+    }
+
+    @Test
+    @DisplayName("deve rejeitar produto nulo e quantidade inválida")
+    void deveValidarItem() {
+        // ARRANGE
+        Pedido pedido = pedido();
+
+        // ACT e ASSERT
+        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> pedido.adicionarItem(
+                new Produto("SKU-1", "Pedal", "Plataforma", null, null, new Fabrica("Wellgo", "wellgo", "Pedais")), 0));
+    }
+
+    @Test
+    @DisplayName("deve expor os itens como coleção imutável")
+    void deveExporItensImutaveis() {
+        // ARRANGE
+        Pedido pedido = pedido();
+        pedido.adicionarItem(new Produto("SKU-1", "Pedal", "Plataforma", null, null,
+                new Fabrica("Wellgo", "wellgo", "Pedais")), 1);
+
+        // ACT e ASSERT
+        assertThrows(UnsupportedOperationException.class, () -> pedido.getItens().clear());
+        assertTrue(pedido.getItens().size() == 1);
+    }
+
+    private Pedido pedido() {
+        return new Pedido("FT4-2026-ABC123", "Ciclo Center", "04252011000110", "Mariana", "81999998888", null,
+                LocalDateTime.of(2026, 1, 15, 14, 30));
+    }
+}
