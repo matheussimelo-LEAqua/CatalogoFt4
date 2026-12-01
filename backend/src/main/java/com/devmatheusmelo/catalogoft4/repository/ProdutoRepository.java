@@ -8,6 +8,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
+    boolean existsByFabricaIdAndCodigoSku(Long fabricaId, String codigoSku);
+
+    @Query("""
+            SELECT p
+            FROM Produto p
+            JOIN FETCH p.fabrica f
+            WHERE p.id IN :ids
+            """)
+    List<Produto> findAllByIdWithFabrica(@Param("ids") List<Long> ids);
+
     @Query("""
             SELECT p
             FROM Produto p
