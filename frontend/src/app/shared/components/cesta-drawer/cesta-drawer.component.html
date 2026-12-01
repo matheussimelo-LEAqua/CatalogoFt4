@@ -1,0 +1,139 @@
+@if (cestaService.drawerAberto()) {
+  <div class="drawer-backdrop" (click)="cestaService.fecharDrawer()" aria-hidden="true"></div>
+
+  <aside
+    class="drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cesta-drawer-title"
+  >
+    <div class="drawer-header">
+      <div>
+        <span class="eyebrow">Pré-pedido B2B</span>
+        <h2 id="cesta-drawer-title">Sua Cesta</h2>
+      </div>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="cestaService.fecharDrawer()"
+        aria-label="Fechar cesta"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      @if (cestaService.estaVazia()) {
+        <div class="empty-state">
+          <p class="empty-title">Sua cesta está vazia</p>
+          <p class="empty-desc">
+            Navegue pelo catálogo por fábrica ou pesquise por SKU para montar seu pré-pedido.
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" (click)="irParaCatalogo()">
+            Ir para o Catálogo
+          </button>
+        </div>
+      } @else {
+        <p class="grouping-note">
+          Os itens abaixo já estão agrupados por indústria, exatamente como serão enviados ao
+          representante comercial.
+        </p>
+
+        <div class="factory-groups">
+          @for (grupo of cestaService.gruposPorFabrica(); track grupo.fabricaId) {
+            <section class="factory-group">
+              <header class="factory-group-header">
+                <h3>{{ grupo.fabricaNome }}</h3>
+                <span>{{ grupo.itens.length }} {{ grupo.itens.length === 1 ? 'item' : 'itens' }}</span>
+              </header>
+
+              <ul class="item-list">
+                @for (item of grupo.itens; track item.produtoId) {
+                  <li class="cesta-item">
+                    <div class="item-info">
+                      <span class="item-sku">{{ item.codigoSku }}</span>
+                      <strong class="item-name">{{ item.nome }}</strong>
+                      <span class="item-price" [class.is-consulta]="item.preco === null">
+                        {{ formatarMoeda(item.preco) }}
+                        @if (item.preco !== null) {
+                          <small>/ un.</small>
+                        }
+                      </span>
+                    </div>
+
+                    <div class="item-controls">
+                      <div class="qty-stepper" aria-label="Alterar quantidade">
+                        <button
+                          type="button"
+                          (click)="cestaService.decrementar(item.produtoId)"
+                          aria-label="Diminuir quantidade"
+                        >
+                          &minus;
+                        </button>
+                        <span>{{ item.quantidade }}</span>
+                        <button
+                          type="button"
+                          (click)="cestaService.incrementar(item.produtoId)"
+                          aria-label="Aumentar quantidade"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="remove-link"
+                        (click)="cestaService.remover(item.produtoId)"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!cestaService.estaVazia()) {
+      <footer class="drawer-footer">
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span>Total de itens / peças</span>
+            <strong>
+              {{ cestaService.totalItensDistintos() }}
+              {{ cestaService.totalItensDistintos() === 1 ? 'SKU' : 'SKUs' }}
+              &middot;
+              {{ cestaService.totalPecas() }}
+              {{ cestaService.totalPecas() === 1 ? 'peça' : 'peças' }}
+            </strong>
+          </div>
+
+          @if (cestaService.temItensComPreco()) {
+            <div class="summary-row summary-subtotal">
+              <span>Subtotal estimado</span>
+              <strong>{{ formatarMoeda(cestaService.subtotalEstimado()) }}</strong>
+            </div>
+          }
+
+          @if (cestaService.temItensSobConsulta()) {
+            <p class="consulta-notice">
+              Valores sujeitos à confirmação comercial.
+            </p>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary finalize-btn"
+          (click)="irParaFechamento()"
+        >
+          Finalizar Pré-Pedido
+        </button>
+      </footer>
+    }
+  </aside>
+}

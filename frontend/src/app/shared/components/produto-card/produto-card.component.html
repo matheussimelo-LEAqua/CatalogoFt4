@@ -1,0 +1,82 @@
+<article class="product-card">
+  <div class="product-media">
+    @if (produto.imagemUrl && !imagemFalhou()) {
+      <img
+        [src]="produto.imagemUrl"
+        [alt]="produto.nome"
+        loading="lazy"
+        (error)="aoFalharImagem()"
+      >
+    } @else {
+      <div class="media-placeholder" role="img" [attr.aria-label]="'Sem foto para ' + produto.nome">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.35">
+          <circle cx="5.5" cy="17.5" r="3.5" />
+          <circle cx="18.5" cy="17.5" r="3.5" />
+          <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h3" />
+        </svg>
+        <span class="placeholder-sku">{{ produto.codigoSku }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="product-body">
+    <div class="product-meta">
+      <span class="meta-factory">{{ produto.fabricaNome }}</span>
+      <span class="meta-sep" aria-hidden="true">&middot;</span>
+      <span class="meta-sku">{{ produto.codigoSku }}</span>
+    </div>
+
+    <h3 class="product-title">{{ produto.nome }}</h3>
+
+    <div class="product-price-row">
+      <p class="product-price" [class.is-consulta]="produto.preco === null">
+        {{ formatarMoeda(produto.preco) }}
+      </p>
+
+      <button type="button" class="specs-trigger" (click)="abrirEspecificacoes()">
+        Ver especificações
+      </button>
+    </div>
+
+    <div class="product-actions">
+      <div class="qty-box" aria-label="Quantidade">
+        <button
+          type="button"
+          class="qty-btn"
+          (click)="diminuir()"
+          [disabled]="quantidade() <= 1"
+          aria-label="Diminuir quantidade"
+        >
+          &minus;
+        </button>
+        <input
+          type="number"
+          min="1"
+          step="1"
+          class="qty-input"
+          [value]="quantidade()"
+          (input)="aoDigitarQuantidade($event)"
+          (change)="aoNormalizarQuantidade($event)"
+          (blur)="aoNormalizarQuantidade($event)"
+          aria-label="Quantidade desejada"
+        >
+        <button
+          type="button"
+          class="qty-btn"
+          (click)="aumentar()"
+          aria-label="Aumentar quantidade"
+        >
+          +
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-sm add-btn"
+        (click)="aoAdicionar()"
+      >
+        {{ adicionadoRecentemente() ? 'Adicionado' : 'Adicionar' }}
+      </button>
+    </div>
+  </div>
+</article>

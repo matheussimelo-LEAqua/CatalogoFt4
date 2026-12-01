@@ -1,0 +1,75 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" routerLink="/" (click)="fecharMenuMobile()">
+      <span class="brand-name">Catálogo FT4</span>
+      <span class="brand-sub">FT4 Representações</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navegação principal">
+      <a
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Início
+      </a>
+      <a routerLink="/catalogo" routerLinkActive="is-active">
+        Catálogo
+      </a>
+      <a routerLink="/" fragment="sobre">
+        Sobre
+      </a>
+      <a routerLink="/" fragment="contato">
+        Contato
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-outline btn-sm cesta-trigger"
+        (click)="abrirCesta()"
+        aria-label="Abrir cesta de pré-pedido"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 7h12l-1.2 12H7.2L6 7Z" />
+          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span>Cesta ({{ cestaService.totalPecas() }})</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-toggle"
+        (click)="alternarMenuMobile()"
+        [attr.aria-expanded]="menuMobileAberto()"
+        aria-label="Alternar menu de navegação"
+      >
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  @if (menuMobileAberto()) {
+    <nav class="mobile-nav" aria-label="Navegação mobile">
+      <a
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="fecharMenuMobile()"
+      >
+        Início
+      </a>
+      <a routerLink="/catalogo" routerLinkActive="is-active" (click)="fecharMenuMobile()">
+        Catálogo
+      </a>
+      <a routerLink="/" fragment="sobre" (click)="fecharMenuMobile()">
+        Sobre
+      </a>
+      <a routerLink="/" fragment="contato" (click)="fecharMenuMobile()">
+        Contato
+      </a>
+    </nav>
+  }
+</header>

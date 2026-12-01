@@ -1,0 +1,223 @@
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Atendimento exclusivo para lojistas B2B</span>
+      <h1>Peças de bicicleta direto das principais fábricas para a sua loja</h1>
+      <p class="hero-subtitle">
+        Navegue pelas indústrias representadas pela FT4, monte uma única cesta online e envie seu
+        pré-pedido já estruturado e separado por fábrica para atendimento comercial imediato.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/catalogo" class="btn btn-primary">
+          Explorar Catálogo
+        </a>
+        <a routerLink="/" fragment="contato" class="btn btn-outline">
+          Falar com Comercial
+        </a>
+      </div>
+
+      <dl class="hero-metrics">
+        <div>
+          <dt>12 indústrias</dt>
+          <dd>Representação direta de fábrica</dd>
+        </div>
+        <div>
+          <dt>100% B2B</dt>
+          <dd>Exclusivo para oficinas e bike shops</dd>
+        </div>
+        <div>
+          <dt>Envio organizado</dt>
+          <dd>Pré-pedido separado por fábrica</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-media">
+      <img
+        src="images/hero-bike-parts.jpg"
+        alt="Componentes metálicos de bicicleta em estúdio minimalista"
+        loading="eager"
+      >
+    </div>
+  </div>
+</section>
+
+<section class="factories-section" aria-labelledby="fabricas-titulo">
+  <div class="container">
+    <header class="section-header">
+      <div>
+        <span class="eyebrow">Portfólio industrial</span>
+        <h2 id="fabricas-titulo">Fábricas Representadas</h2>
+      </div>
+      <a routerLink="/catalogo" class="section-link">
+        Ver catálogo completo &rarr;
+      </a>
+    </header>
+
+    @if (carregandoFabricas()) {
+      <div class="factories-grid">
+        @for (item of skeletonItens; track item) {
+          <div class="factory-card skeleton-card">
+            <div class="skeleton skeleton-eyebrow"></div>
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+          </div>
+        }
+      </div>
+    } @else if (erroFabricas()) {
+      <div class="alert alert-danger factories-feedback">
+        <p>{{ erroFabricas() }}</p>
+        <button type="button" class="btn btn-outline btn-sm" (click)="carregarFabricas()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (fabricas().length === 0) {
+      <div class="alert factories-feedback">
+        <p>Nenhuma fábrica ativa disponível no momento.</p>
+      </div>
+    } @else {
+      <div class="factories-grid">
+        @for (fabrica of fabricas(); track fabrica.id; let idx = $index) {
+          <a
+            class="factory-card"
+            [routerLink]="['/catalogo']"
+            [queryParams]="{ fabricaId: fabrica.id }"
+          >
+            <div class="factory-card-top">
+              <span class="factory-index">{{ (idx + 1).toString().padStart(2, '0') }}</span>
+              <span class="factory-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3>{{ fabrica.nome }}</h3>
+            <p>
+              {{ fabrica.categoriaResumo || 'Linha completa de peças e componentes para bicicletas.' }}
+            </p>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section id="sobre" class="about-section" aria-labelledby="sobre-titulo">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <span class="eyebrow">Sobre a FT4 Representações</span>
+      <h2 id="sobre-titulo">Tradição comercial e agilidade no abastecimento da sua loja</h2>
+      <p>
+        A FT4 Representações conecta lojistas e oficinas de bicicletas às principais indústrias de
+        peças e componentes do setor, atuando exclusivamente no mercado B2B com atendimento consultivo
+        e transparente.
+      </p>
+      <p>
+        Com o catálogo digital, sua equipe pesquisa por fábrica, nome ou SKU técnico, monta uma
+        única cesta com itens de diversas marcas e recebe na hora o protocolo e o resumo pronto por
+        indústria para envio no WhatsApp comercial.
+      </p>
+
+      <div class="about-cta">
+        <a routerLink="/catalogo" class="btn btn-outline">
+          Acessar Catálogo por Fábrica
+        </a>
+      </div>
+    </div>
+
+    <div class="about-media">
+      <img
+        src="images/sobre-ft4.jpg"
+        alt="Showroom e estoque organizado de peças de bicicleta da FT4 Representações"
+        loading="lazy"
+      >
+    </div>
+  </div>
+</section>
+
+<section id="contato" class="contact-section" aria-labelledby="contato-titulo">
+  <div class="container contact-grid">
+    <div class="contact-copy">
+      <span class="eyebrow">Atendimento comercial</span>
+      <h2 id="contato-titulo">Fale diretamente com nossa equipe comercial</h2>
+      <p>
+        Precisa de tabela atualizada, condições por fábrica ou auxílio na reposição da sua loja?
+        Envie sua mensagem ou fale diretamente pelos nossos canais comerciais.
+      </p>
+
+      <div class="contact-channels">
+        <div class="channel-item">
+          <span class="channel-label">WhatsApp Comercial</span>
+          <a [href]="whatsappBaseUrl" target="_blank" rel="noopener noreferrer">
+            {{ whatsappDisplay }}
+          </a>
+        </div>
+        <div class="channel-item">
+          <span class="channel-label">E-mail</span>
+          <a [href]="'mailto:' + emailComercial">{{ emailComercial }}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <form [formGroup]="contatoForm" (ngSubmit)="enviarContatoWhatsapp()" novalidate>
+        <div class="form-group">
+          <label for="contato-loja">Nome da loja</label>
+          <input
+            id="contato-loja"
+            type="text"
+            class="input-field"
+            formControlName="nomeLoja"
+            placeholder="Ex.: Ciclo Center Bicicletas"
+            [class.is-invalid]="
+              contatoForm.controls.nomeLoja.touched && contatoForm.controls.nomeLoja.invalid
+            "
+          >
+          @if (contatoForm.controls.nomeLoja.touched && contatoForm.controls.nomeLoja.invalid) {
+            <span class="field-error">Informe o nome da sua loja.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="contato-nome">Seu nome</label>
+          <input
+            id="contato-nome"
+            type="text"
+            class="input-field"
+            formControlName="nomeContato"
+            placeholder="Ex.: Mariana Alves"
+            [class.is-invalid]="
+              contatoForm.controls.nomeContato.touched && contatoForm.controls.nomeContato.invalid
+            "
+          >
+          @if (contatoForm.controls.nomeContato.touched && contatoForm.controls.nomeContato.invalid) {
+            <span class="field-error">Informe o nome do contato.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="contato-mensagem">Como podemos ajudar?</label>
+          <textarea
+            id="contato-mensagem"
+            class="textarea-field"
+            formControlName="mensagem"
+            placeholder="Solicite tabela comercial, informe as fábricas de interesse ou tire sua dúvida..."
+            [class.is-invalid]="
+              contatoForm.controls.mensagem.touched && contatoForm.controls.mensagem.invalid
+            "
+          ></textarea>
+          @if (contatoForm.controls.mensagem.touched && contatoForm.controls.mensagem.invalid) {
+            <span class="field-error">Escreva uma mensagem breve para o atendimento.</span>
+          }
+        </div>
+
+        @if (contatoEnviado()) {
+          <p class="alert alert-success contact-success">
+            Mensagem pronta no WhatsApp comercial. Se a aba não abriu, utilize o número ao lado.
+          </p>
+        }
+
+        <button type="submit" class="btn btn-primary contact-submit">
+          Iniciar Atendimento no WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

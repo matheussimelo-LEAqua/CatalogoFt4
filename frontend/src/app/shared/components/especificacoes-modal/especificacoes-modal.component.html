@@ -1,0 +1,59 @@
+@if (produto; as item) {
+  <div class="modal-backdrop" (click)="fechar.emit()" aria-hidden="true"></div>
+
+  <div
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="specs-modal-title"
+  >
+    <header class="modal-header">
+      <div>
+        <span class="eyebrow">{{ item.fabricaNome }} &middot; {{ item.codigoSku }}</span>
+        <h2 id="specs-modal-title">{{ item.nome }}</h2>
+      </div>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="fechar.emit()"
+        aria-label="Fechar especificações"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <div class="spec-price">
+        <span>Valor de referência</span>
+        <strong [class.is-consulta]="item.preco === null">
+          {{ formatarMoeda(item.preco) }}
+        </strong>
+      </div>
+
+      <div class="spec-section">
+        <h3>Especificações Técnicas</h3>
+        @if (item.especificacoes) {
+          <p class="spec-text">{{ item.especificacoes }}</p>
+        } @else {
+          <p class="spec-empty">
+            Especificações técnicas detalhadas não informadas para este SKU. Consulte o atendimento
+            comercial para ficha completa.
+          </p>
+        }
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="btn btn-outline btn-sm" (click)="fechar.emit()">
+        Fechar
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="adicionar.emit(item); fechar.emit()"
+      >
+        Adicionar à Cesta
+      </button>
+    </footer>
+  </div>
+}

@@ -1,0 +1,7 @@
+export const environment = {
+  production: true,
+  apiUrl: '/api',
+  whatsappFt4: '5581999998888',
+  whatsappDisplay: '(81) 99999-8888',
+  emailComercial: 'comercial@ft4representacoes.com.br',
+};

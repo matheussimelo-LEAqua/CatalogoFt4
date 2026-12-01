@@ -1,0 +1,16 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <strong>FT4 Representações</strong>
+      <span>Representação comercial B2B de peças de bicicleta &middot; {{ anoAtual }}</span>
+    </div>
+
+    <div class="footer-channels">
+      <a [href]="'mailto:' + emailComercial">{{ emailComercial }}</a>
+      <span class="divider" aria-hidden="true">/</span>
+      <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
+        WhatsApp {{ whatsappDisplay }}
+      </a>
+    </div>
+  </div>
+</footer>

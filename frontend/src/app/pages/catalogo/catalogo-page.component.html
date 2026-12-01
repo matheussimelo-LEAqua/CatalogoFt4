@@ -1,0 +1,196 @@
+<section class="catalogo-page">
+  <div class="container">
+    <div class="mobile-toolbar">
+      <button type="button" class="btn btn-outline btn-sm" (click)="abrirFiltrosMobile()">
+        Filtrar por Fábrica
+        @if (fabricaSelecionada(); as selecionada) {
+          <span class="mobile-filter-badge">{{ selecionada.nome }}</span>
+        }
+      </button>
+
+      @if (temFiltrosAtivos()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="limparFiltros()">
+          Limpar filtros
+        </button>
+      }
+    </div>
+
+    <div class="catalogo-layout">
+      @if (filtrosMobileAberto()) {
+        <div class="sidebar-backdrop" (click)="fecharFiltrosMobile()" aria-hidden="true"></div>
+      }
+
+      <aside
+        class="catalogo-sidebar"
+        [class.is-open]="filtrosMobileAberto()"
+        aria-label="Filtros do catálogo"
+      >
+        <div class="sidebar-mobile-header">
+          <strong>Filtrar por Fábrica</strong>
+          <button
+            type="button"
+            class="close-sidebar-btn"
+            (click)="fecharFiltrosMobile()"
+            aria-label="Fechar filtros"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="sidebar-search">
+          <label for="catalogo-busca" class="sidebar-label">Pesquisar peças</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="catalogo-busca"
+              type="search"
+              class="input-field search-input"
+              [value]="termoBusca()"
+              (input)="aoDigitarBusca($event)"
+              placeholder="Nome, SKU ou especificação..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <span class="sidebar-label">Fábricas representadas</span>
+
+          @if (carregandoFabricas()) {
+            <div class="sidebar-skeletons">
+              @for (item of [1, 2, 3, 4, 5]; track item) {
+                <div class="skeleton sidebar-skeleton-item"></div>
+              }
+            </div>
+          } @else if (erroFabricas()) {
+            <div class="alert alert-danger sidebar-alert">
+              <p>{{ erroFabricas() }}</p>
+              <button type="button" class="retry-link" (click)="carregarFabricas()">
+                Recarregar fábricas
+              </button>
+            </div>
+          } @else {
+            <ul class="factory-nav">
+              <li>
+                <button
+                  type="button"
+                  class="factory-nav-btn"
+                  [class.is-selected]="fabricaSelecionadaId() === null"
+                  (click)="selecionarFabrica(null)"
+                >
+                  <span class="factory-nav-name">Todas as Fábricas</span>
+                  <span class="factory-nav-desc">Visualizar catálogo completo</span>
+                </button>
+              </li>
+
+              @for (fabrica of fabricas(); track fabrica.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="factory-nav-btn"
+                    [class.is-selected]="fabricaSelecionadaId() === fabrica.id"
+                    (click)="selecionarFabrica(fabrica.id)"
+                  >
+                    <span class="factory-nav-name">{{ fabrica.nome }}</span>
+                    @if (fabrica.categoriaResumo) {
+                      <span class="factory-nav-desc">{{ fabrica.categoriaResumo }}</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+
+      <div class="catalogo-main">
+        <header class="catalogo-header">
+          <div class="catalogo-heading">
+            <span class="eyebrow">Catálogo B2B</span>
+            <h1>
+              {{ fabricaSelecionada()?.nome ?? 'Catálogo Completo' }}
+            </h1>
+            @if (fabricaSelecionada()?.categoriaResumo; as resumo) {
+              <p class="catalogo-summary">{{ resumo }}</p>
+            } @else {
+              <p class="catalogo-summary">
+                Selecione as peças por indústria ou pesquise por SKU e especificações técnicas.
+              </p>
+            }
+          </div>
+
+          <div class="catalogo-header-meta">
+            @if (!carregandoProdutos() && !erroProdutos()) {
+              <span class="result-count">
+                {{ produtos().length }}
+                {{ produtos().length === 1 ? 'produto encontrado' : 'produtos encontrados' }}
+              </span>
+            }
+
+            @if (temFiltrosAtivos()) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="limparFiltros()">
+                Limpar filtros
+              </button>
+            }
+          </div>
+        </header>
+
+        @if (carregandoProdutos()) {
+          <div class="products-grid" aria-busy="true">
+            @for (item of skeletonCards; track item) {
+              <div class="product-skeleton">
+                <div class="skeleton skeleton-photo"></div>
+                <div class="skeleton-content">
+                  <div class="skeleton skeleton-line-sm"></div>
+                  <div class="skeleton skeleton-line-lg"></div>
+                  <div class="skeleton skeleton-line-md"></div>
+                  <div class="skeleton skeleton-btn"></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else if (erroProdutos()) {
+          <div class="state-box alert alert-danger">
+            <h2>Serviço temporariamente indisponível</h2>
+            <p>{{ erroProdutos() }}</p>
+            <button type="button" class="btn btn-outline btn-sm" (click)="tentarNovamente()">
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (produtos().length === 0) {
+          <div class="state-box empty-box">
+            <h2>Nenhum produto encontrado para este filtro</h2>
+            <p>
+              Tente buscar por outro código SKU, termo técnico ou selecione outra fábrica na barra
+              lateral.
+            </p>
+            @if (temFiltrosAtivos()) {
+              <button type="button" class="btn btn-primary btn-sm" (click)="limparFiltros()">
+                Ver todos os produtos
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="products-grid">
+            @for (produto of produtos(); track produto.id) {
+              <ft4-produto-card
+                [produto]="produto"
+                (adicionar)="adicionarNaCesta($event)"
+                (verEspecificacoes)="abrirEspecificacoes($event)"
+              />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<ft4-especificacoes-modal
+  [produto]="produtoEspecificacoes()"
+  (fechar)="fecharEspecificacoes()"
+  (adicionar)="adicionarUmPeloModal($event)"
+/>
