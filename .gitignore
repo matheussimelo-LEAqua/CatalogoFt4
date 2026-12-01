@@ -37,3 +37,7 @@ dist/
 .DS_Store
 Thumbs.db
 *~
+
+### .md
+PROMPT_ETAPA1.md
+AGENTS.md
