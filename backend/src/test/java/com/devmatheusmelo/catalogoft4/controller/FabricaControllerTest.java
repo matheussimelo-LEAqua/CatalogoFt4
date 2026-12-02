@@ -5,6 +5,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.devmatheusmelo.catalogoft4.config.SecurityConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarFabricaRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.FabricaResponse;
 import com.devmatheusmelo.catalogoft4.exception.ConflitoDeDadosException;
@@ -22,14 +24,16 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(FabricaController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class})
 class FabricaControllerTest {
 
     @Autowired
@@ -41,8 +45,14 @@ class FabricaControllerTest {
     @MockitoBean
     private FabricaService fabricaService;
 
+    @Value("${app.security.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.security.admin.password}")
+    private String adminPassword;
+
     @Test
-    @DisplayName("deve listar fábricas ativas com status 200")
+    @DisplayName("deve listar fábricas ativas com status 200 sem autenticação")
     void deveListarFabricas() throws Exception {
         // ARRANGE
         FabricaResponse response = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
@@ -55,7 +65,7 @@ class FabricaControllerTest {
     }
 
     @Test
-    @DisplayName("deve buscar fábrica ativa por slug com status 200")
+    @DisplayName("deve buscar fábrica ativa por slug com status 200 sem autenticação")
     void deveBuscarFabricaPorSlug() throws Exception {
         // ARRANGE
         FabricaResponse response = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
@@ -69,7 +79,51 @@ class FabricaControllerTest {
     }
 
     @Test
-    @DisplayName("deve criar fábrica com status 201 e Location")
+    @DisplayName("deve retornar 401 ao tentar criar fábrica sem credenciais")
+    void deveRetornar401AoCriarFabricaSemCredenciais() throws Exception {
+        // ARRANGE
+        CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/admin/fabricas")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
+        verify(fabricaService, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("deve retornar 401 ao tentar criar fábrica com credenciais inválidas")
+    void deveRetornar401ComCredenciaisInvalidas() throws Exception {
+        // ARRANGE
+        CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/admin/fabricas")
+                        .with(httpBasic(adminUsername, "senha-invalida"))
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
+        verify(fabricaService, never()).criar(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao tentar criar fábrica sem ROLE_ADMIN")
+    void deveRetornar403AoCriarFabricaSemRoleAdmin() throws Exception {
+        // ARRANGE
+        CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/admin/fabricas")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+        verify(fabricaService, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("deve criar fábrica com status 201 e Location usando HTTP Basic válido")
     void deveCriarFabrica() throws Exception {
         // ARRANGE
         CriarFabricaRequest request = new CriarFabricaRequest("Shimano", "shimano", "Transmissão");
@@ -78,6 +132,7 @@ class FabricaControllerTest {
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/fabricas")
+                        .with(httpBasic(adminUsername, adminPassword))
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -86,6 +141,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve rejeitar fábrica inválida com ErroResponse sem chamar service")
     void deveRejeitarFabricaInvalida() throws Exception {
         // ARRANGE
@@ -118,6 +174,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear slug duplicado para 409 com ErroResponse")
     void deveMapearConflito() throws Exception {
         // ARRANGE
@@ -135,6 +192,16 @@ class FabricaControllerTest {
     }
 
     @Test
+    @DisplayName("deve retornar 401 ao tentar ativar fábrica sem credenciais")
+    void deveRetornar401AoAtivarFabricaSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/fabricas/4/ativar"))
+                .andExpect(status().isUnauthorized());
+        verify(fabricaService, never()).ativar(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve ativar fábrica com status 204")
     void deveAtivarFabrica() throws Exception {
         // ACT e ASSERT
@@ -144,6 +211,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear 404 ao ativar fábrica inexistente")
     void deveMapear404AoAtivarFabricaInexistente() throws Exception {
         // ARRANGE
@@ -160,6 +228,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve desativar fábrica com status 204")
     void deveDesativarFabrica() throws Exception {
         // ACT e ASSERT
@@ -169,6 +238,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear 404 ao desativar fábrica inexistente")
     void deveMapear404AoDesativarFabricaInexistente() throws Exception {
         // ARRANGE
@@ -185,6 +255,7 @@ class FabricaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve retornar 400 com ErroResponse para id com tipo inválido")
     void deveRejeitarIdComTipoInvalido() throws Exception {
         // ACT e ASSERT

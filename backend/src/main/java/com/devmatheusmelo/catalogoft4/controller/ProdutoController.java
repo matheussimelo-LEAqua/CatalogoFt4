@@ -1,11 +1,13 @@
 package com.devmatheusmelo.catalogoft4.controller;
 
+import com.devmatheusmelo.catalogoft4.config.OpenApiConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarProdutoRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.ProdutoResponse;
 import com.devmatheusmelo.catalogoft4.service.ProdutoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -46,9 +48,12 @@ public class ProdutoController {
 
     @PostMapping("/admin/produtos")
     @Operation(summary = "Cadastra um produto")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Produto criado"),
             @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Fábrica não encontrada"),
             @ApiResponse(responseCode = "409", description = "SKU já cadastrado na fábrica")
     })
@@ -66,8 +71,11 @@ public class ProdutoController {
 
     @PatchMapping("/admin/produtos/{id}/ativar")
     @Operation(summary = "Ativa um produto")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Produto ativado"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado")
     })
     public ResponseEntity<Void> ativar(@PathVariable Long id) {
@@ -77,8 +85,11 @@ public class ProdutoController {
 
     @PatchMapping("/admin/produtos/{id}/desativar")
     @Operation(summary = "Desativa um produto")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Produto desativado"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado")
     })
     public ResponseEntity<Void> desativar(@PathVariable Long id) {

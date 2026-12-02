@@ -4,12 +4,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.devmatheusmelo.catalogoft4.config.SecurityConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarPedidoRequest;
 import com.devmatheusmelo.catalogoft4.dto.request.ItemPedidoRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.PedidoResponse;
@@ -22,14 +24,16 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(PedidoController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class})
 class PedidoControllerTest {
 
     @Autowired
@@ -41,8 +45,14 @@ class PedidoControllerTest {
     @MockitoBean
     private PedidoService pedidoService;
 
+    @Value("${app.security.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.security.admin.password}")
+    private String adminPassword;
+
     @Test
-    @DisplayName("deve criar pedido com status 201 e Location administrativa")
+    @DisplayName("deve criar pedido com status 201 e Location administrativa sem autenticação")
     void deveCriarPedido() throws Exception {
         // ARRANGE
         when(pedidoService.criar(any())).thenReturn(pedidoResponse());
@@ -153,18 +163,39 @@ class PedidoControllerTest {
     }
 
     @Test
-    @DisplayName("deve consultar pedido por protocolo")
+    @DisplayName("deve retornar 401 ao consultar pedido por protocolo sem credenciais")
+    void deveRetornar401AoConsultarPedidoSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos/FT4-2026-ABC123"))
+                .andExpect(status().isUnauthorized());
+        verify(pedidoService, never()).buscarPorProtocolo(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao consultar pedido por protocolo sem ROLE_ADMIN")
+    void deveRetornar403AoConsultarPedidoSemRoleAdmin() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos/FT4-2026-ABC123"))
+                .andExpect(status().isForbidden());
+        verify(pedidoService, never()).buscarPorProtocolo(any());
+    }
+
+    @Test
+    @DisplayName("deve consultar pedido por protocolo com status 200 usando HTTP Basic válido")
     void deveConsultarPedido() throws Exception {
         // ARRANGE
         when(pedidoService.buscarPorProtocolo("FT4-2026-ABC123")).thenReturn(pedidoResponse());
 
         // ACT e ASSERT
-        mockMvc.perform(get("/api/admin/pedidos/FT4-2026-ABC123"))
+        mockMvc.perform(get("/api/admin/pedidos/FT4-2026-ABC123")
+                        .with(httpBasic(adminUsername, adminPassword)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cnpj").value("04252011000110"));
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear protocolo inexistente para 404 com ErroResponse")
     void deveMapearProtocoloInexistente() throws Exception {
         // ARRANGE
@@ -180,18 +211,40 @@ class PedidoControllerTest {
     }
 
     @Test
-    @DisplayName("deve listar histórico por CNPJ")
+    @DisplayName("deve retornar 401 ao listar histórico por CNPJ sem credenciais")
+    void deveRetornar401AoListarHistoricoSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos").param("cnpj", "04.252.011/0001-10"))
+                .andExpect(status().isUnauthorized());
+        verify(pedidoService, never()).listarPorCnpj(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao listar histórico por CNPJ sem ROLE_ADMIN")
+    void deveRetornar403AoListarHistoricoSemRoleAdmin() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/pedidos").param("cnpj", "04.252.011/0001-10"))
+                .andExpect(status().isForbidden());
+        verify(pedidoService, never()).listarPorCnpj(any());
+    }
+
+    @Test
+    @DisplayName("deve listar histórico por CNPJ com status 200 usando HTTP Basic válido")
     void deveListarHistorico() throws Exception {
         // ARRANGE
         when(pedidoService.listarPorCnpj("04.252.011/0001-10")).thenReturn(List.of(pedidoResponse()));
 
         // ACT e ASSERT
-        mockMvc.perform(get("/api/admin/pedidos").param("cnpj", "04.252.011/0001-10"))
+        mockMvc.perform(get("/api/admin/pedidos")
+                        .with(httpBasic(adminUsername, adminPassword))
+                        .param("cnpj", "04.252.011/0001-10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].protocolo").value("FT4-2026-ABC123"));
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear CNPJ inválido na consulta de histórico para 400 com ErroResponse")
     void deveRejeitarHistoricoComCnpjInvalido() throws Exception {
         // ARRANGE
@@ -207,6 +260,7 @@ class PedidoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve rejeitar consulta de histórico sem CNPJ com 400 e ErroResponse")
     void deveRejeitarHistoricoSemCnpj() throws Exception {
         // ACT e ASSERT

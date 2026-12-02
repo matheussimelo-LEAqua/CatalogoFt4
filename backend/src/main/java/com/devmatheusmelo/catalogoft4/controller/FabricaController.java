@@ -1,11 +1,13 @@
 package com.devmatheusmelo.catalogoft4.controller;
 
+import com.devmatheusmelo.catalogoft4.config.OpenApiConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarFabricaRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.FabricaResponse;
 import com.devmatheusmelo.catalogoft4.service.FabricaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -52,9 +54,12 @@ public class FabricaController {
 
     @PostMapping("/admin/fabricas")
     @Operation(summary = "Cadastra uma fábrica")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Fábrica criada"),
             @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "409", description = "Slug já cadastrado")
     })
     public ResponseEntity<FabricaResponse> criar(@Valid @RequestBody CriarFabricaRequest request) {
@@ -71,8 +76,11 @@ public class FabricaController {
 
     @PatchMapping("/admin/fabricas/{id}/ativar")
     @Operation(summary = "Ativa uma fábrica")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Fábrica ativada"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Fábrica não encontrada")
     })
     public ResponseEntity<Void> ativar(@PathVariable Long id) {
@@ -82,8 +90,11 @@ public class FabricaController {
 
     @PatchMapping("/admin/fabricas/{id}/desativar")
     @Operation(summary = "Desativa uma fábrica")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Fábrica desativada"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Fábrica não encontrada")
     })
     public ResponseEntity<Void> desativar(@PathVariable Long id) {

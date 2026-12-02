@@ -5,6 +5,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.devmatheusmelo.catalogoft4.config.SecurityConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarProdutoRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.ProdutoResponse;
 import com.devmatheusmelo.catalogoft4.exception.ConflitoDeDadosException;
@@ -23,14 +25,16 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(ProdutoController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class})
 class ProdutoControllerTest {
 
     @Autowired
@@ -42,8 +46,14 @@ class ProdutoControllerTest {
     @MockitoBean
     private ProdutoService produtoService;
 
+    @Value("${app.security.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.security.admin.password}")
+    private String adminPassword;
+
     @Test
-    @DisplayName("deve buscar produtos com filtros")
+    @DisplayName("deve buscar produtos com filtros sem autenticação")
     void deveBuscarProdutos() throws Exception {
         // ARRANGE
         when(produtoService.buscarAtivos(4L, "cassete")).thenReturn(List.of(produtoResponse()));
@@ -57,7 +67,50 @@ class ProdutoControllerTest {
     }
 
     @Test
-    @DisplayName("deve criar produto com status 201 e Location")
+    @DisplayName("deve retornar 401 ao tentar criar produto sem credenciais")
+    void deveRetornar401AoCriarProdutoSemCredenciais() throws Exception {
+        // ARRANGE
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete HG51",
+                "10 velocidades",
+                new BigDecimal("189.90"),
+                null,
+                4L
+        );
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/admin/produtos")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
+        verify(produtoService, never()).criar(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao tentar criar produto sem ROLE_ADMIN")
+    void deveRetornar403AoCriarProdutoSemRoleAdmin() throws Exception {
+        // ARRANGE
+        CriarProdutoRequest request = new CriarProdutoRequest(
+                "SHM-HG51",
+                "Cassete HG51",
+                "10 velocidades",
+                new BigDecimal("189.90"),
+                null,
+                4L
+        );
+
+        // ACT e ASSERT
+        mockMvc.perform(post("/api/admin/produtos")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+        verify(produtoService, never()).criar(any());
+    }
+
+    @Test
+    @DisplayName("deve criar produto com status 201 e Location usando HTTP Basic válido")
     void deveCriarProduto() throws Exception {
         // ARRANGE
         CriarProdutoRequest request = new CriarProdutoRequest(
@@ -72,6 +125,7 @@ class ProdutoControllerTest {
 
         // ACT e ASSERT
         mockMvc.perform(post("/api/admin/produtos")
+                        .with(httpBasic(adminUsername, adminPassword))
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -80,6 +134,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve rejeitar produto inválido com ErroResponse sem chamar service")
     void deveRejeitarProdutoInvalido() throws Exception {
         // ARRANGE
@@ -104,6 +159,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear fábrica ausente para 404 com ErroResponse")
     void deveMapearFabricaAusente() throws Exception {
         // ARRANGE
@@ -129,6 +185,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear SKU duplicado para 409 com ErroResponse")
     void deveMapearSkuDuplicado() throws Exception {
         // ARRANGE
@@ -153,6 +210,16 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @DisplayName("deve retornar 401 ao tentar desativar produto sem credenciais")
+    void deveRetornar401AoDesativarProdutoSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(patch("/api/admin/produtos/27/desativar"))
+                .andExpect(status().isUnauthorized());
+        verify(produtoService, never()).desativar(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve ativar produto com status 204")
     void deveAtivarProduto() throws Exception {
         // ACT e ASSERT
@@ -162,6 +229,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear 404 ao ativar produto inexistente")
     void deveMapear404AoAtivarProdutoInexistente() throws Exception {
         // ARRANGE
@@ -178,6 +246,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve desativar produto com status 204")
     void deveDesativarProduto() throws Exception {
         // ACT e ASSERT
@@ -187,6 +256,7 @@ class ProdutoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("deve mapear 404 ao desativar produto inexistente")
     void deveMapear404AoDesativarProdutoInexistente() throws Exception {
         // ARRANGE

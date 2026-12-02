@@ -1,11 +1,13 @@
 package com.devmatheusmelo.catalogoft4.controller;
 
+import com.devmatheusmelo.catalogoft4.config.OpenApiConfig;
 import com.devmatheusmelo.catalogoft4.dto.request.CriarPedidoRequest;
 import com.devmatheusmelo.catalogoft4.dto.response.PedidoResponse;
 import com.devmatheusmelo.catalogoft4.service.PedidoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -55,8 +57,11 @@ public class PedidoController {
 
     @GetMapping("/admin/pedidos/{protocolo}")
     @Operation(summary = "Consulta pré-pedido por protocolo")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pedido encontrado"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "404", description = "Pedido não encontrado")
     })
     public ResponseEntity<PedidoResponse> buscar(@PathVariable String protocolo) {
@@ -65,9 +70,12 @@ public class PedidoController {
 
     @GetMapping("/admin/pedidos")
     @Operation(summary = "Lista histórico de pedidos por CNPJ")
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Histórico encontrado"),
-            @ApiResponse(responseCode = "400", description = "CNPJ inválido ou ausente")
+            @ApiResponse(responseCode = "400", description = "CNPJ inválido ou ausente"),
+            @ApiResponse(responseCode = "401", description = "Credenciais ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado")
     })
     public ResponseEntity<List<PedidoResponse>> listarPorCnpj(@RequestParam String cnpj) {
         return ResponseEntity.ok(pedidoService.listarPorCnpj(cnpj));
