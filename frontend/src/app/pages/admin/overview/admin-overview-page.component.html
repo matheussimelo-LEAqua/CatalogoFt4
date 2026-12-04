@@ -1,0 +1,120 @@
+<div class="overview-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Painel Administrativo</span>
+      <h1 class="display-anton">VISÃO GERAL</h1>
+    </div>
+    <div class="head-actions">
+      <a routerLink="/admin/fabricas" [queryParams]="{ novo: '1' }" class="btn btn-outline btn-sm">
+        + Nova Fábrica
+      </a>
+      <a routerLink="/admin/produtos" [queryParams]="{ novo: '1' }" class="btn btn-primary btn-sm">
+        + Novo Produto
+      </a>
+    </div>
+  </header>
+
+  @if (erro(); as msg) {
+    <div class="alert alert-danger overview-alert">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn btn-outline btn-xs" (click)="carregarDados()">Tentar Novamente</button>
+    </div>
+  }
+
+  <!-- KPIS -->
+  <section class="kpi-grid" aria-label="Indicadores principais">
+    @if (carregando()) {
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="kpi-card">
+          <div class="skeleton" style="height: 14px; width: 55%;"></div>
+          <div class="skeleton" style="height: 48px; width: 40%; margin-top: 14px;"></div>
+        </div>
+      }
+    } @else {
+      <article class="kpi-card">
+        <span class="kpi-label">Fábricas Ativas</span>
+        <strong class="kpi-value tabular-nums kpi-orange">{{ fabricasAtivas() }}</strong>
+        <a routerLink="/admin/fabricas" class="kpi-link">Gerenciar fábricas →</a>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Fábricas Inativas</span>
+        <strong class="kpi-value tabular-nums">{{ fabricasInativas() }}</strong>
+        <span class="kpi-note">Ocultas no catálogo público</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Produtos Ativos</span>
+        <strong class="kpi-value tabular-nums kpi-orange">{{ produtosAtivos() }}</strong>
+        <a routerLink="/admin/produtos" class="kpi-link">Gerenciar produtos →</a>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Produtos Inativos</span>
+        <strong class="kpi-value tabular-nums">{{ produtosInativos() }}</strong>
+        <span class="kpi-note">Ocultos no catálogo público</span>
+      </article>
+    }
+  </section>
+
+  <!-- ATALHO CONSULTA PEDIDO + DISTRIBUIÇÃO -->
+  <section class="overview-lower">
+    <div class="panel-card">
+      <div class="panel-head">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Busca Direta</span>
+        <h2>Consultar Pedido</h2>
+      </div>
+      <p class="panel-desc">
+        Localize rapidamente um pedido pelo protocolo oficial (ex.: FT4-2026-A3F91C) ou abra a
+        consulta completa por CNPJ.
+      </p>
+
+      <form class="quick-lookup" (ngSubmit)="buscarProtocoloRapido()">
+        <input
+          type="text"
+          class="input-field tabular-nums"
+          placeholder="FT4-2026-XXXXXX"
+          [ngModel]="protocoloRapido()"
+          (ngModelChange)="protocoloRapido.set($event)"
+          name="protocoloRapido"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">Consultar</button>
+      </form>
+
+      <div class="quick-links">
+        <a routerLink="/admin/pedidos" class="btn btn-outline btn-sm">Consulta por CNPJ e Protocolo</a>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Catálogo Ativo</span>
+        <h2>Peças por Fábrica</h2>
+      </div>
+
+      @if (carregando()) {
+        <div class="distribution-list">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="skeleton" style="height: 36px; width: 100%;"></div>
+          }
+        </div>
+      } @else if (resumoPorFabrica().length === 0) {
+        <p class="panel-desc">Nenhuma fábrica ativa cadastrada ainda.</p>
+      } @else {
+        <div class="distribution-list">
+          @for (item of resumoPorFabrica(); track item.fabrica.id) {
+            <div class="dist-row">
+              <div>
+                <strong>{{ item.fabrica.nome }}</strong>
+                <span class="dist-slug">/{{ item.fabrica.slug }}</span>
+              </div>
+              <span class="badge-subtle tabular-nums">
+                {{ item.totalProdutos }} {{ item.totalProdutos === 1 ? 'peça' : 'peças' }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>

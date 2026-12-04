@@ -1,0 +1,222 @@
+<div class="admin-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Atendimento Comercial</span>
+      <h1 class="display-anton">CONSULTA DE PEDIDOS</h1>
+    </div>
+  </header>
+
+  <!-- PAINEL DE BUSCA -->
+  <section class="search-card">
+    <div class="mode-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab-pill"
+        [class.is-active]="modo() === 'protocolo'"
+        (click)="trocarModo('protocolo')"
+      >
+        Buscar por Protocolo
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab-pill"
+        [class.is-active]="modo() === 'cnpj'"
+        (click)="trocarModo('cnpj')"
+      >
+        Histórico por CNPJ
+      </button>
+    </div>
+
+    @if (modo() === 'protocolo') {
+      <form class="search-form" (ngSubmit)="buscarPorProtocolo()">
+        <input
+          type="text"
+          class="input-field tabular-nums input-upper"
+          placeholder="Digite o protocolo (ex.: FT4-2026-A3F91C)"
+          [ngModel]="protocoloInput()"
+          (ngModelChange)="protocoloInput.set($event)"
+          name="protocolo"
+        />
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="buscando()">
+          {{ buscando() ? 'Consultando...' : 'Consultar Protocolo' }}
+        </button>
+      </form>
+    } @else {
+      <form class="search-form" (ngSubmit)="buscarPorCnpj()">
+        <input
+          type="text"
+          inputmode="numeric"
+          class="input-field tabular-nums"
+          placeholder="00.000.000/0000-00"
+          [ngModel]="cnpjInput()"
+          (ngModelChange)="aoDigitarCnpj($event)"
+          name="cnpj"
+        />
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="buscando()">
+          {{ buscando() ? 'Consultando...' : 'Listar Histórico' }}
+        </button>
+      </form>
+    }
+
+    @if (erroBusca(); as erro) {
+      <div class="alert alert-danger">{{ erro }}</div>
+    }
+  </section>
+
+  <!-- RESULTADOS -->
+  @if (buscando()) {
+    <div class="detail-card">
+      <div class="skeleton" style="height: 28px; width: 220px;"></div>
+      <div class="skeleton" style="height: 90px; width: 100%;"></div>
+      <div class="skeleton" style="height: 180px; width: 100%;"></div>
+    </div>
+  } @else if (buscaRealizada() && !erroBusca() && resultados().length === 0) {
+    <div class="empty-card">
+      <h3>Nenhum pedido encontrado</h3>
+      <p>Não existem pedidos registrados para o critério informado.</p>
+    </div>
+  } @else if (resultados().length > 0) {
+    <div class="results-layout" [class.single-result]="resultados().length === 1">
+      @if (resultados().length > 1) {
+        <aside class="history-list-card">
+          <div class="history-head">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Histórico do CNPJ</span>
+            <strong class="tabular-nums">{{ resultados().length }} pedidos</strong>
+          </div>
+
+          <div class="history-items">
+            @for (item of resultados(); track item.id) {
+              <button
+                type="button"
+                class="history-row"
+                [class.is-selected]="pedidoSelecionado()?.id === item.id"
+                (click)="selecionarPedido(item)"
+              >
+                <div class="history-row-top">
+                  <strong class="tabular-nums">{{ item.protocolo }}</strong>
+                  <span class="tabular-nums">{{ contarTotalPecas(item) }} un.</span>
+                </div>
+                <span class="history-loja">{{ item.nomeLoja }}</span>
+                <span class="history-date tabular-nums">{{ formatarDataHora(item.criadoEm) }}</span>
+              </button>
+            }
+          </div>
+        </aside>
+      }
+
+      @if (pedidoSelecionado(); as pedido) {
+        <article class="detail-card">
+          <div class="detail-header">
+            <div>
+              <span class="badge-orange tabular-nums">{{ pedido.protocolo }}</span>
+              <h2>{{ pedido.nomeLoja }}</h2>
+              <span class="detail-date tabular-nums">
+                Registrado em {{ formatarDataHora(pedido.criadoEm) }}
+              </span>
+            </div>
+
+            <div class="detail-header-actions">
+              <button type="button" class="btn btn-primary btn-sm" (click)="copiarResumo(pedido)">
+                {{ copiadoProtocolo() === pedido.protocolo ? 'Resumo Copiado ✓' : 'Copiar Resumo Formatado' }}
+              </button>
+              <a
+                [href]="linkWhatsappLojista(pedido.whatsapp)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-sm"
+              >
+                Contatar Lojista ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-cell">
+              <span>CNPJ</span>
+              <strong class="tabular-nums">{{ aplicarMascaraCnpj(pedido.cnpj) }}</strong>
+            </div>
+            <div class="meta-cell">
+              <span>Comprador</span>
+              <strong>{{ pedido.nomeComprador }}</strong>
+            </div>
+            <div class="meta-cell">
+              <span>WhatsApp</span>
+              <strong class="tabular-nums">{{ aplicarMascaraWhatsapp(pedido.whatsapp) }}</strong>
+            </div>
+            <div class="meta-cell">
+              <span>Total de Peças</span>
+              <strong class="tabular-nums">
+                {{ contarTotalPecas(pedido) }} un.
+                @if (calcularTotalEstimado(pedido); as totalEst) {
+                  • {{ formatarMoeda(totalEst) }}
+                }
+              </strong>
+            </div>
+          </div>
+
+          @if (pedido.observacoes) {
+            <div class="obs-box">
+              <span class="eyebrow">Observações do Lojista</span>
+              <p>{{ pedido.observacoes }}</p>
+            </div>
+          }
+
+          <div class="groups-section">
+            <h3>Itens Agrupados por Fábrica</h3>
+            @for (grupo of pedido.gruposPorFabrica; track grupo.fabricaId) {
+              <div class="fabrica-block">
+                <div class="fabrica-block-head">
+                  <span class="badge-orange">{{ grupo.fabricaNome }}</span>
+                  <span class="tabular-nums">{{ grupo.itens.length }} {{ grupo.itens.length === 1 ? 'item' : 'itens' }}</span>
+                </div>
+
+                <table class="items-table">
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Produto</th>
+                      <th>Qtd.</th>
+                      <th>Preço Unit.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of grupo.itens; track item.produtoId) {
+                      <tr>
+                        <td class="tabular-nums"><code>{{ item.codigoSku }}</code></td>
+                        <td><strong>{{ item.produtoNome }}</strong></td>
+                        <td class="tabular-nums"><strong>{{ item.quantidade }}x</strong></td>
+                        <td class="tabular-nums">{{ formatarMoeda(item.precoUnitario) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+
+          <div class="whatsapp-box">
+            <div class="whatsapp-box-head">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Texto Formatado WhatsApp</span>
+              <button type="button" class="btn btn-ghost btn-xs" (click)="copiarResumo(pedido)">
+                Copiar
+              </button>
+            </div>
+            <pre>{{ pedido.mensagemWhatsapp }}</pre>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-card">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Consulta Administrativa</span>
+      <h3>Busque um pedido acima</h3>
+      <p>
+        Utilize o código de protocolo (<code>GET /api/admin/pedidos/&#123;protocolo&#125;</code>) ou o
+        CNPJ da loja (<code>GET /api/admin/pedidos?cnpj=...</code>) para visualizar itens agrupados
+        por fábrica e copiar o resumo formatado.
+      </p>
+    </div>
+  }
+</div>

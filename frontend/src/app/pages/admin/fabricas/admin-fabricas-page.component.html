@@ -1,0 +1,226 @@
+<div class="admin-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Gestão do Catálogo</span>
+      <h1 class="display-anton">FÁBRICAS REPRESENTADAS</h1>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" (click)="abrirDrawer()">
+      + Nova Fábrica
+    </button>
+  </header>
+
+  <!-- FILTROS E BUSCA -->
+  <section class="toolbar-card">
+    <div class="toolbar-row">
+      <input
+        type="search"
+        class="input-field toolbar-search"
+        placeholder="Buscar por nome, slug, resumo ou ID..."
+        [ngModel]="busca()"
+        (ngModelChange)="busca.set($event)"
+      />
+
+      <div class="status-pills" role="group" aria-label="Filtrar por status">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'todas'"
+          (click)="filtroStatus.set('todas')"
+        >
+          Todas
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'ativas'"
+          (click)="filtroStatus.set('ativas')"
+        >
+          Ativas
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'inativas'"
+          (click)="filtroStatus.set('inativas')"
+        >
+          Inativas
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (erroLista(); as msg) {
+    <div class="alert alert-danger list-alert">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn btn-outline btn-xs" (click)="carregarFabricas()">Tentar Novamente</button>
+    </div>
+  }
+
+  <!-- TABELA -->
+  <section class="table-card">
+    @if (carregando()) {
+      <div class="table-skeleton">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+          <div class="skeleton" style="height: 48px; width: 100%;"></div>
+        }
+      </div>
+    } @else if (fabricasFiltradas().length === 0) {
+      <div class="empty-box">
+        <h3>Nenhuma fábrica encontrada</h3>
+        <p>Cadastre uma nova fábrica representada ou ajuste os filtros de busca acima.</p>
+        <button type="button" class="btn btn-primary btn-sm" (click)="abrirDrawer()">
+          + Cadastrar Fábrica
+        </button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fábrica</th>
+              <th>Slug</th>
+              <th>Categoria / Resumo</th>
+              <th>Status</th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fabrica of fabricasFiltradas(); track fabrica.id) {
+              <tr>
+                <td class="tabular-nums col-id">#{{ fabrica.id }}</td>
+                <td class="col-name"><strong>{{ fabrica.nome }}</strong></td>
+                <td class="col-slug"><code>/{{ fabrica.slug }}</code></td>
+                <td class="col-desc">{{ fabrica.categoriaResumo || '-' }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.status-active]="fabrica.ativa"
+                    [class.status-inactive]="!fabrica.ativa"
+                  >
+                    {{ fabrica.ativa ? 'Ativa' : 'Inativa' }}
+                  </span>
+                </td>
+                <td class="col-actions">
+                  @if (fabrica.ativa) {
+                    <button
+                      type="button"
+                      class="btn btn-danger-outline btn-xs"
+                      [disabled]="processandoStatusId() === fabrica.id"
+                      (click)="solicitarDesativacao(fabrica)"
+                    >
+                      Desativar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-outline-orange btn-xs"
+                      [disabled]="processandoStatusId() === fabrica.id"
+                      (click)="ativarFabrica(fabrica)"
+                    >
+                      {{ processandoStatusId() === fabrica.id ? 'Ativando...' : 'Ativar' }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- DRAWER NOVA FÁBRICA -->
+@if (drawerAberto()) {
+  <div class="drawer-backdrop" (click)="fecharDrawer()"></div>
+  <aside class="admin-drawer" role="dialog" aria-modal="true" aria-label="Cadastrar nova fábrica">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> POST /api/admin/fabricas</span>
+        <h2>Nova Fábrica</h2>
+      </div>
+      <button type="button" class="close-btn" (click)="fecharDrawer()" aria-label="Fechar">×</button>
+    </div>
+
+    <form [formGroup]="fabricaForm" (ngSubmit)="criarFabrica()" class="drawer-form" novalidate>
+      @if (erroForm(); as erro) {
+        <div class="alert alert-danger">{{ erro }}</div>
+      }
+
+      <div class="field-group">
+        <label for="fab-nome">Nome Comercial *</label>
+        <input
+          id="fab-nome"
+          type="text"
+          formControlName="nome"
+          class="input-field"
+          placeholder="Ex.: Shimano"
+          (input)="aoDigitarNome()"
+          [class.is-invalid]="fabricaForm.controls.nome.touched && fabricaForm.controls.nome.invalid"
+        />
+        @if (fabricaForm.controls.nome.touched && fabricaForm.controls.nome.invalid) {
+          <span class="field-error">Informe o nome comercial (máx. 120 caracteres).</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="fab-slug">Slug Público *</label>
+        <input
+          id="fab-slug"
+          type="text"
+          formControlName="slug"
+          class="input-field"
+          placeholder="Ex.: shimano"
+          (input)="aoEditarSlugManualmente()"
+          [class.is-invalid]="fabricaForm.controls.slug.touched && fabricaForm.controls.slug.invalid"
+        />
+        <span class="field-hint">Usado na URL pública: /fabricas/{{ fabricaForm.controls.slug.value || 'slug' }}</span>
+        @if (fabricaForm.controls.slug.touched && fabricaForm.controls.slug.invalid) {
+          <span class="field-error">Informe um slug válido (máx. 120 caracteres).</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="fab-resumo">Categoria / Resumo da Linha (Opcional)</label>
+        <textarea
+          id="fab-resumo"
+          formControlName="categoriaResumo"
+          class="textarea-field"
+          placeholder="Ex.: Transmissão, freios hidráulicos e componentes de alta performance"
+          [class.is-invalid]="
+            fabricaForm.controls.categoriaResumo.touched &&
+            fabricaForm.controls.categoriaResumo.invalid
+          "
+        ></textarea>
+        @if (fabricaForm.controls.categoriaResumo.touched && fabricaForm.controls.categoriaResumo.invalid) {
+          <span class="field-error">Máximo de 255 caracteres.</span>
+        }
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-ghost btn-sm" [disabled]="salvando()" (click)="fecharDrawer()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="salvando()">
+          {{ salvando() ? 'Cadastrando...' : 'Cadastrar Fábrica' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+}
+
+<ft4-confirm-dialog
+  [aberto]="fabricaParaDesativar() !== null"
+  titulo="Desativar Fábrica"
+  [mensagem]="
+    'Deseja desativar ' +
+    (fabricaParaDesativar()?.nome || '') +
+    '? Ela deixará de aparecer no catálogo público e não aceitará novos pedidos.'
+  "
+  textoConfirmar="Sim, Desativar"
+  [perigoso]="true"
+  [carregando]="processandoStatusId() !== null"
+  (confirmar)="confirmarDesativacao()"
+  (cancelar)="cancelarDesativacao()"
+/>

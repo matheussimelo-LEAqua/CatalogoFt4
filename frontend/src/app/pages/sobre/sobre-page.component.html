@@ -1,0 +1,159 @@
+<!-- 1. ABERTURA INSTITUCIONAL -->
+<section class="sobre-hero">
+  <div class="container">
+    <div class="sobre-hero-meta" appScrollReveal>
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Institucional • FT4 Representações
+      </span>
+    </div>
+
+    <h1 class="sobre-title display-anton" appScrollReveal [revealDelay]="60">
+      REPRESENTAÇÃO COMERCIAL FEITA PARA O RITMO DA SUA LOJA
+    </h1>
+
+    <div class="sobre-story-grid">
+      <div class="sobre-copy" appScrollReveal [revealDelay]="110">
+        <p class="sobre-lead">
+          A FT4 Representações atua conectando lojistas e oficinas do setor de bicicletas diretamente
+          às linhas oficiais de fábricas selecionadas, com foco em mix confiável, reposição ágil e
+          atendimento comercial próximo.
+        </p>
+
+        <p class="sobre-text">
+          Nascemos da vivência prática no mercado de bike shops, entendendo que tempo de balcão e
+          previsibilidade de estoque definem o resultado da loja. Por isso, estruturamos um catálogo
+          digital claro, sem burocracia, onde cada pedido já nasce separado por fábrica e pronto
+          para negociação direta com nosso time.
+        </p>
+
+        <p class="sobre-text">
+          Do atendimento técnico sobre compatibilidade de componentes ao acompanhamento comercial dos
+          pedidos, nosso compromisso é construir parcerias duradouras com lojistas em todo o país.
+        </p>
+
+        <div class="sobre-specs">
+          <div class="spec-row">
+            <span>Atuação</span>
+            <strong>Exclusiva para lojistas com CNPJ</strong>
+          </div>
+          <div class="spec-row">
+            <span>Estrutura de pedido</span>
+            <strong>Organizado e protocolado por fábrica</strong>
+          </div>
+          <div class="spec-row">
+            <span>Atendimento direto</span>
+            <strong class="tabular-nums">{{ whatsappDisplay }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre-media-frame" appScrollReveal [revealDelay]="160">
+        <img [src]="media.aboutWorkshop.src" [alt]="media.aboutWorkshop.alt" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PROPOSTA DE VALOR / PILARES -->
+<section class="sobre-pilares">
+  <div class="container">
+    <div class="pilares-grid">
+      <article class="pilar-item" appScrollReveal>
+        <span class="pilar-num tabular-nums">01</span>
+        <h2>Curadoria de Fábricas</h2>
+        <p>
+          Representamos indústrias com linhas complementares de componentes e acessórios, reunindo
+          o essencial da oficina e da vitrine em um único ponto de contato.
+        </p>
+      </article>
+
+      <article class="pilar-item" appScrollReveal [revealDelay]="70">
+        <span class="pilar-num tabular-nums">02</span>
+        <h2>Agilidade no Pedido</h2>
+        <p>
+          Pesquise por fábrica, nome ou SKU, monte a relação de peças em minutos e gere o resumo
+          formatado para fechamento rápido via WhatsApp ou e-mail.
+        </p>
+      </article>
+
+      <article class="pilar-item" appScrollReveal [revealDelay]="140">
+        <span class="pilar-num tabular-nums">03</span>
+        <h2>Relacionamento Direto</h2>
+        <p>
+          Cada pedido recebe atenção comercial personalizada para definição de prazos, condições
+          e faturamento diretamente junto às fábricas representadas.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CLIENTES FT4 (PROVA SOCIAL EDITORIAL) -->
+<section class="sobre-clientes">
+  <div class="container">
+    <div class="section-header" appScrollReveal>
+      <div class="section-header-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Lojistas Parceiros</span>
+        <h2 class="section-title">CLIENTES FT4</h2>
+        <p class="clientes-subtitle">
+          Bicicletarias e oficinas atendidas pela FT4 Representações com reposição direta das
+          fábricas parceiras.
+        </p>
+      </div>
+    </div>
+
+    <div class="clientes-grid">
+      @for (cliente of clientes; track cliente.id; let idx = $index) {
+        <article
+          class="cliente-card"
+          [attr.aria-label]="cliente.cidade ? cliente.nome + ' - ' + cliente.cidade : cliente.nome"
+          appScrollReveal
+          [revealDelay]="(idx % 4) * 55"
+        >
+          @if (exibirLogo(cliente)) {
+            <img
+              [src]="cliente.logoUrl"
+              [alt]="'Logo ' + cliente.nome"
+              class="cliente-logo-img"
+              loading="lazy"
+              (error)="marcarErroLogo(cliente.id)"
+            />
+          } @else {
+            <div class="cliente-placeholder">
+              <span class="cliente-monograma" aria-hidden="true">{{ obterMonograma(cliente.nome) }}</span>
+              <strong class="cliente-nome">{{ cliente.nome }}</strong>
+              @if (cliente.cidade) {
+                <span class="cliente-cidade">{{ cliente.cidade }}</span>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 4. CHAMADA FINAL COMERCIAL -->
+<section class="sobre-cta-band">
+  <div class="container">
+    <div class="sobre-cta-inner" appScrollReveal>
+      <div class="sobre-cta-copy">
+        <span class="eyebrow eyebrow-light">Atendimento Comercial FT4</span>
+        <h2 class="display-anton sobre-cta-title">PRONTO PARA MONTAR O PEDIDO DA SUA LOJA?</h2>
+        <p>
+          Explore o catálogo completo, selecione as peças desejadas ou converse diretamente com o
+          nosso atendimento comercial para tirar dúvidas e consultar condições.
+        </p>
+      </div>
+
+      <div class="sobre-cta-actions">
+        <a routerLink="/pedido" class="btn btn-white">Montar Pedido</a>
+        <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">
+          Falar no WhatsApp
+        </a>
+        <a [href]="'mailto:' + emailComercial" class="btn btn-outline-light">Enviar E-mail</a>
+      </div>
+    </div>
+  </div>
+</section>

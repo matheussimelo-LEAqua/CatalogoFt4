@@ -103,7 +103,11 @@ class FabricaControllerTest {
                         .with(httpBasic(adminUsername, "senha-invalida"))
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("WWW-Authenticate"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.mensagem").value("Credenciais ausentes ou inválidas"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(fabricaService, never()).criar(any());
     }
 
@@ -265,5 +269,47 @@ class FabricaControllerTest {
                 .andExpect(jsonPath("$.mensagem").value("Parâmetro inválido: id"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
         verify(fabricaService, never()).ativar(any());
+    }
+
+    @Test
+    @DisplayName("deve retornar 401 ao listar todas as fábricas admin sem credenciais")
+    void deveRetornar401AoListarTodasFabricasAdminSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/fabricas"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("WWW-Authenticate"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.mensagem").value("Credenciais ausentes ou inválidas"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+        verify(fabricaService, never()).listarTodasAdmin();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao listar todas as fábricas admin sem ROLE_ADMIN")
+    void deveRetornar403AoListarTodasFabricasAdminSemRoleAdmin() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/fabricas"))
+                .andExpect(status().isForbidden());
+        verify(fabricaService, never()).listarTodasAdmin();
+    }
+
+    @Test
+    @DisplayName("deve listar fábricas ativas e inativas com status 200 usando HTTP Basic válido")
+    void deveListarTodasFabricasAdmin() throws Exception {
+        // ARRANGE
+        FabricaResponse ativa = new FabricaResponse(4L, "Shimano", "shimano", "Transmissão", true);
+        FabricaResponse inativa = new FabricaResponse(5L, "Absolute", "absolute", "Quadros", false);
+        when(fabricaService.listarTodasAdmin()).thenReturn(List.of(ativa, inativa));
+
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/fabricas")
+                        .with(httpBasic(adminUsername, adminPassword)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].nome").value("Shimano"))
+                .andExpect(jsonPath("$[0].ativa").value(true))
+                .andExpect(jsonPath("$[1].nome").value("Absolute"))
+                .andExpect(jsonPath("$[1].ativa").value(false));
     }
 }

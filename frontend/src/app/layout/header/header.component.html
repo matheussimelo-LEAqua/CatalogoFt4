@@ -1,75 +1,180 @@
-<header class="site-header">
+<header class="site-header" [class.is-scrolled]="rolado()">
   <div class="container header-inner">
-    <a class="brand" routerLink="/" (click)="fecharMenuMobile()">
-      <span class="brand-name">Catálogo FT4</span>
-      <span class="brand-sub">FT4 Representações</span>
+    <a routerLink="/" class="brand" (click)="fecharMenuMobile()" aria-label="Catálogo FT4 - Início">
+      <img [src]="logoFt4.src" [alt]="logoFt4.alt" class="brand-logo" />
+      <span class="brand-wordmark">CATÁLOGO FT4</span>
     </a>
 
-    <nav class="nav-links" aria-label="Navegação principal">
-      <a
-        routerLink="/"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
+    <nav class="nav-desktop" aria-label="Navegação principal">
+      <div
+        class="nav-dropdown"
+        [class.is-open]="dropdownInicioAberto()"
+        (mouseenter)="abrirDropdownInicio()"
+        (mouseleave)="fecharDropdownInicio()"
       >
-        Início
-      </a>
-      <a routerLink="/catalogo" routerLinkActive="is-active">
+        <div class="nav-dropdown-trigger">
+          <a
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+            (click)="fecharDropdownInicio()"
+          >
+            Início
+          </a>
+          <button
+            type="button"
+            class="nav-chevron-btn"
+            (click)="alternarDropdownInicio($event)"
+            [attr.aria-expanded]="dropdownInicioAberto()"
+            aria-haspopup="true"
+            aria-label="Exibir opções de Início"
+          >
+            <svg
+              class="nav-chevron-icon"
+              viewBox="0 0 12 12"
+              width="11"
+              height="11"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 4.25L6 7.75L9.5 4.25" />
+            </svg>
+          </button>
+        </div>
+
+        @if (dropdownInicioAberto()) {
+          <div class="nav-dropdown-panel" role="menu">
+            <a
+              routerLink="/fabricas"
+              routerLinkActive="is-active"
+              class="nav-dropdown-item"
+              role="menuitem"
+              (click)="fecharDropdownInicio()"
+            >
+              <span>Fábricas</span>
+              <span class="dropdown-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        }
+      </div>
+
+      <a routerLink="/catalogo" routerLinkActive="is-active" class="nav-link">
         Catálogo
       </a>
-      <a routerLink="/" fragment="sobre">
+
+      <a routerLink="/pedido" routerLinkActive="is-active" class="nav-link">
+        <span>Pedidos</span>
+        @if (cestaService.totalPecas() > 0) {
+          <span class="badge-count tabular-nums">{{ cestaService.totalPecas() }}</span>
+        }
+      </a>
+
+      <a routerLink="/sobre" routerLinkActive="is-active" class="nav-link">
         Sobre
       </a>
-      <a routerLink="/" fragment="contato">
-        Contato
-      </a>
-    </nav>
 
-    <div class="header-actions">
+      <span class="nav-divider" aria-hidden="true"></span>
+
       <button
         type="button"
-        class="btn btn-outline btn-sm cesta-trigger"
+        class="cesta-trigger"
         (click)="abrirCesta()"
-        aria-label="Abrir cesta de pré-pedido"
+        aria-label="Abrir cesta rápida"
       >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M6 7h12l-1.2 12H7.2L6 7Z" />
-          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 01-8 0" />
         </svg>
-        <span>Cesta ({{ cestaService.totalPecas() }})</span>
+        <span>Cesta</span>
+        <span class="cesta-count tabular-nums">{{ cestaService.totalPecas() }}</span>
+      </button>
+    </nav>
+
+    <div class="mobile-actions">
+      <button
+        type="button"
+        class="cesta-trigger cesta-trigger-mobile"
+        (click)="abrirCesta()"
+        aria-label="Abrir cesta do pedido"
+      >
+        <span>Cesta</span>
+        <span class="cesta-count tabular-nums">{{ cestaService.totalPecas() }}</span>
       </button>
 
       <button
         type="button"
-        class="mobile-toggle"
+        class="menu-toggle"
         (click)="alternarMenuMobile()"
         [attr.aria-expanded]="menuMobileAberto()"
-        aria-label="Alternar menu de navegação"
+        aria-label="Abrir ou fechar menu"
       >
-        <span></span>
-        <span></span>
+        <span class="bar" [class.open-top]="menuMobileAberto()"></span>
+        <span class="bar" [class.open-mid]="menuMobileAberto()"></span>
+        <span class="bar" [class.open-bot]="menuMobileAberto()"></span>
       </button>
     </div>
   </div>
 
   @if (menuMobileAberto()) {
-    <nav class="mobile-nav" aria-label="Navegação mobile">
-      <a
-        routerLink="/"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="fecharMenuMobile()"
-      >
-        Início
-      </a>
-      <a routerLink="/catalogo" routerLinkActive="is-active" (click)="fecharMenuMobile()">
-        Catálogo
-      </a>
-      <a routerLink="/" fragment="sobre" (click)="fecharMenuMobile()">
-        Sobre
-      </a>
-      <a routerLink="/" fragment="contato" (click)="fecharMenuMobile()">
-        Contato
-      </a>
+    <nav class="nav-mobile" aria-label="Menu mobile">
+      <div class="container nav-mobile-inner">
+        <div class="mobile-group">
+          <a
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="mobile-link mobile-link-parent"
+            (click)="fecharMenuMobile()"
+          >
+            Início
+          </a>
+          <a
+            routerLink="/fabricas"
+            routerLinkActive="is-active"
+            class="mobile-sublink"
+            (click)="fecharMenuMobile()"
+          >
+            <span class="mobile-sublink-mark" aria-hidden="true">↳</span>
+            <span>Fábricas</span>
+          </a>
+        </div>
+
+        <a
+          routerLink="/catalogo"
+          routerLinkActive="is-active"
+          class="mobile-link"
+          (click)="fecharMenuMobile()"
+        >
+          Catálogo
+        </a>
+
+        <a
+          routerLink="/pedido"
+          routerLinkActive="is-active"
+          class="mobile-link"
+          (click)="fecharMenuMobile()"
+        >
+          <span>Pedidos</span>
+          @if (cestaService.totalPecas() > 0) {
+            <span class="badge-count tabular-nums">{{ cestaService.totalPecas() }}</span>
+          }
+        </a>
+
+        <a
+          routerLink="/sobre"
+          routerLinkActive="is-active"
+          class="mobile-link mobile-link-last"
+          (click)="fecharMenuMobile()"
+        >
+          Sobre
+        </a>
+      </div>
     </nav>
   }
 </header>

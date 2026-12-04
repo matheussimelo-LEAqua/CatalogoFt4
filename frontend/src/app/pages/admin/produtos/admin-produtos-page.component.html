@@ -1,0 +1,280 @@
+<div class="admin-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Gestão do Catálogo</span>
+      <h1 class="display-anton">PRODUTOS E SKUS</h1>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" (click)="abrirDrawer()">
+      + Novo Produto
+    </button>
+  </header>
+
+  <!-- FILTROS -->
+  <section class="toolbar-card">
+    <div class="toolbar-row">
+      <input
+        type="search"
+        class="input-field toolbar-search"
+        placeholder="Buscar por nome, SKU, fábrica ou especificação..."
+        [ngModel]="busca()"
+        (ngModelChange)="busca.set($event)"
+      />
+
+      <select
+        class="select-field toolbar-select"
+        [ngModel]="filtroFabricaId()"
+        (ngModelChange)="filtroFabricaId.set($event)"
+        aria-label="Filtrar por fábrica"
+      >
+        <option value="todas">Todas as Fábricas</option>
+        @for (fab of fabricas(); track fab.id) {
+          <option [value]="fab.id">{{ fab.nome }}</option>
+        }
+      </select>
+
+      <div class="status-pills" role="group" aria-label="Filtrar por status">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'todos'"
+          (click)="filtroStatus.set('todos')"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'ativos'"
+          (click)="filtroStatus.set('ativos')"
+        >
+          Ativos
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="filtroStatus() === 'inativos'"
+          (click)="filtroStatus.set('inativos')"
+        >
+          Inativos
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (erroLista(); as msg) {
+    <div class="alert alert-danger list-alert">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn btn-outline btn-xs" (click)="carregarDados()">Tentar Novamente</button>
+    </div>
+  }
+
+  <!-- TABELA -->
+  <section class="table-card">
+    @if (carregando()) {
+      <div class="table-skeleton">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+          <div class="skeleton" style="height: 52px; width: 100%;"></div>
+        }
+      </div>
+    } @else if (produtosFiltrados().length === 0) {
+      <div class="empty-box">
+        <h3>Nenhum produto encontrado</h3>
+        <p>Cadastre uma nova peça vinculada a uma fábrica ou ajuste os filtros acima.</p>
+        <button type="button" class="btn btn-primary btn-sm" (click)="abrirDrawer()">
+          + Cadastrar Produto
+        </button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>SKU</th>
+              <th>Produto</th>
+              <th>Fábrica</th>
+              <th>Preço Ref.</th>
+              <th>Status</th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (produto of produtosFiltrados(); track produto.id) {
+              <tr>
+                <td class="tabular-nums col-id">#{{ produto.id }}</td>
+                <td class="tabular-nums col-sku"><code>{{ produto.codigoSku }}</code></td>
+                <td class="col-prod">
+                  <strong>{{ produto.nome }}</strong>
+                  @if (produto.especificacoes) {
+                    <span class="prod-specs">{{ produto.especificacoes }}</span>
+                  }
+                </td>
+                <td><span class="badge-subtle">{{ produto.fabricaNome }}</span></td>
+                <td class="tabular-nums col-price">{{ formatarMoeda(produto.preco) }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.status-active]="produto.ativo"
+                    [class.status-inactive]="!produto.ativo"
+                  >
+                    {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td class="col-actions">
+                  @if (produto.ativo) {
+                    <button
+                      type="button"
+                      class="btn btn-danger-outline btn-xs"
+                      [disabled]="processandoStatusId() === produto.id"
+                      (click)="solicitarDesativacao(produto)"
+                    >
+                      Desativar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-outline-orange btn-xs"
+                      [disabled]="processandoStatusId() === produto.id"
+                      (click)="ativarProduto(produto)"
+                    >
+                      {{ processandoStatusId() === produto.id ? 'Ativando...' : 'Ativar' }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- DRAWER NOVO PRODUTO -->
+@if (drawerAberto()) {
+  <div class="drawer-backdrop" (click)="fecharDrawer()"></div>
+  <aside class="admin-drawer" role="dialog" aria-modal="true" aria-label="Cadastrar novo produto">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> POST /api/admin/produtos</span>
+        <h2>Novo Produto</h2>
+      </div>
+      <button type="button" class="close-btn" (click)="fecharDrawer()" aria-label="Fechar">×</button>
+    </div>
+
+    <form [formGroup]="produtoForm" (ngSubmit)="criarProduto()" class="drawer-form" novalidate>
+      @if (erroForm(); as erro) {
+        <div class="alert alert-danger">{{ erro }}</div>
+      }
+
+      <div class="field-group">
+        <label for="prod-fabrica">Fábrica *</label>
+        <select
+          id="prod-fabrica"
+          formControlName="fabricaId"
+          class="select-field"
+          [class.is-invalid]="produtoForm.controls.fabricaId.touched && produtoForm.controls.fabricaId.invalid"
+        >
+          <option value="">Selecione a fábrica...</option>
+          @for (fab of fabricasAtivas(); track fab.id) {
+            <option [value]="fab.id">{{ fab.nome }}</option>
+          }
+        </select>
+        @if (produtoForm.controls.fabricaId.touched && produtoForm.controls.fabricaId.invalid) {
+          <span class="field-error">Selecione a fábrica vinculada ao produto.</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="prod-sku">Código SKU *</label>
+        <input
+          id="prod-sku"
+          type="text"
+          formControlName="codigoSku"
+          class="input-field tabular-nums"
+          placeholder="Ex.: SHM-CS-HG51-10"
+          [class.is-invalid]="produtoForm.controls.codigoSku.touched && produtoForm.controls.codigoSku.invalid"
+        />
+        <span class="field-hint">Único dentro da mesma fábrica (máx. 60 caracteres).</span>
+        @if (produtoForm.controls.codigoSku.touched && produtoForm.controls.codigoSku.invalid) {
+          <span class="field-error">Informe o código SKU.</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="prod-nome">Nome Comercial da Peça *</label>
+        <input
+          id="prod-nome"
+          type="text"
+          formControlName="nome"
+          class="input-field"
+          placeholder="Ex.: Cassete Shimano HG51 10 velocidades"
+          [class.is-invalid]="produtoForm.controls.nome.touched && produtoForm.controls.nome.invalid"
+        />
+        @if (produtoForm.controls.nome.touched && produtoForm.controls.nome.invalid) {
+          <span class="field-error">Informe o nome do produto (máx. 180 caracteres).</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="prod-preco">Preço de Referência em R$ (Opcional)</label>
+        <input
+          id="prod-preco"
+          type="text"
+          inputmode="decimal"
+          formControlName="preco"
+          class="input-field tabular-nums"
+          placeholder="Ex.: 189.90 (deixe vazio para Sob Consulta)"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="prod-imagem">URL da Imagem (Opcional)</label>
+        <input
+          id="prod-imagem"
+          type="url"
+          formControlName="imagemUrl"
+          class="input-field"
+          placeholder="https://..."
+          [class.is-invalid]="produtoForm.controls.imagemUrl.touched && produtoForm.controls.imagemUrl.invalid"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="prod-specs">Especificações Técnicas (Opcional)</label>
+        <textarea
+          id="prod-specs"
+          formControlName="especificacoes"
+          class="textarea-field"
+          placeholder="Ex.: 11-36 dentes; compatível com transmissões 10v"
+        ></textarea>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-ghost btn-sm" [disabled]="salvando()" (click)="fecharDrawer()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="salvando()">
+          {{ salvando() ? 'Cadastrando...' : 'Cadastrar Produto' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+}
+
+<ft4-confirm-dialog
+  [aberto]="produtoParaDesativar() !== null"
+  titulo="Desativar Produto"
+  [mensagem]="
+    'Deseja desativar ' +
+    (produtoParaDesativar()?.nome || '') +
+    ' (SKU ' +
+    (produtoParaDesativar()?.codigoSku || '') +
+    ')? Ele deixará de aparecer no catálogo público.'
+  "
+  textoConfirmar="Sim, Desativar"
+  [perigoso]="true"
+  [carregando]="processandoStatusId() !== null"
+  (confirmar)="confirmarDesativacao()"
+  (cancelar)="cancelarDesativacao()"
+/>

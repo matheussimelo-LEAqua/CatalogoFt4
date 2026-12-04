@@ -11,6 +11,7 @@ import {
 } from '../../core/models/catalogo.models';
 import { CestaService } from '../../core/services/cesta.service';
 import { PedidoService } from '../../core/services/pedido.service';
+import { ToastService } from '../../core/services/toast.service';
 import {
   aplicarMascaraCnpj,
   aplicarMascaraWhatsapp,
@@ -19,6 +20,7 @@ import {
   naoEmBrancoValidator,
   whatsappValidator,
 } from '../../core/utils/formatters';
+import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
 
 interface AlertaErroPedido {
   tipo: 'danger' | 'warning';
@@ -29,13 +31,14 @@ interface AlertaErroPedido {
 @Component({
   selector: 'ft4-finalizar-pedido-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ScrollRevealDirective],
   templateUrl: './finalizar-pedido-page.component.html',
   styleUrl: './finalizar-pedido-page.component.scss',
 })
 export class FinalizarPedidoPageComponent {
   readonly cestaService = inject(CestaService);
   private readonly pedidoService = inject(PedidoService);
+  private readonly toastService = inject(ToastService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -88,7 +91,7 @@ export class FinalizarPedidoPageComponent {
       this.erroApi.set({
         tipo: 'warning',
         titulo: 'Cesta vazia',
-        mensagem: 'Adicione ao menos um produto do catálogo antes de enviar o pré-pedido.',
+        mensagem: 'Adicione ao menos um produto do catálogo antes de gerar o pedido.',
       });
       return;
     }
@@ -120,6 +123,10 @@ export class FinalizarPedidoPageComponent {
           this.enviando.set(false);
           this.pedidoConfirmado.set(resposta);
           this.cestaService.limpar();
+          this.toastService.success(
+            'Pedido registrado',
+            `Protocolo ${resposta.protocolo} gerado com sucesso.`
+          );
           window.scrollTo({ top: 0, behavior: 'smooth' });
         },
         error: (err: HttpErrorResponse) => {
@@ -177,6 +184,7 @@ export class FinalizarPedidoPageComponent {
 
   private marcarComoCopiado(): void {
     this.resumoCopiado.set(true);
+    this.toastService.info('Resumo copiado', 'Texto pronto para colar no WhatsApp ou e-mail.');
     if (this.copiaTimer) {
       clearTimeout(this.copiaTimer);
     }
@@ -207,8 +215,8 @@ export class FinalizarPedidoPageComponent {
         titulo: 'Item ou fábrica indisponível no momento',
         mensagem:
           mensagemServidor
-            ? `${mensagemServidor}. Remova o item sinalizado ao lado para concluir o pré-pedido.`
-            : 'Um produto ou fábrica da sua cesta foi desativado recentemente. Ajuste ou remova o item ao lado e tente novamente.',
+            ? `${mensagemServidor}. Remova o item sinalizado ao lado para concluir o pedido.`
+            : 'Um produto ou fábrica da sua cesta foi desativado recentemente. Ajuste sua cesta e tente novamente.',
       });
       return;
     }
@@ -220,17 +228,17 @@ export class FinalizarPedidoPageComponent {
         titulo: 'Item não encontrado no catálogo atual',
         mensagem:
           mensagemServidor
-            ? `${mensagemServidor}. Remova o item ao lado para prosseguir com o envio.`
-            : 'Algum produto da sua cesta não existe mais no catálogo atual. Ajuste sua cesta e tente novamente.',
+            ? `${mensagemServidor}. Remova o item ao lado para prosseguir.`
+            : 'Algum produto da sua cesta não existe mais no catálogo atual.',
       });
       return;
     }
 
     this.erroApi.set({
       tipo: 'danger',
-      titulo: 'Não foi possível enviar o pré-pedido',
+      titulo: 'Não foi possível enviar o pedido',
       mensagem:
-        'Não conseguimos conectar ao servidor no momento. Verifique sua conexão e tente novamente em instantes.',
+        'Não conseguimos conectar ao servidor no momento. Verifique sua conexão e tente novamente.',
     });
   }
 

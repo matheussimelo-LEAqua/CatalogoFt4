@@ -1,0 +1,96 @@
+<div class="login-split">
+  <!-- METADE ESQUERDA LARANJA FT4 -->
+  <section class="login-brand-panel">
+    <div class="brand-top">
+      <a routerLink="/" class="brand-mark">
+        <span class="brand-bar"></span>
+        <span>CATÁLOGO FT4</span>
+      </a>
+      <span class="brand-badge">ÁREA RESTRITA • HTTP BASIC</span>
+    </div>
+
+    <div class="brand-middle">
+      <span class="eyebrow eyebrow-white">Gestão Comercial B2B</span>
+      <h1 class="display-anton brand-headline">PAINEL DE OPERAÇÕES FT4</h1>
+      <p class="brand-description">
+        Gerencie fábricas representadas, catálogo de peças por SKU e consulte históricos de
+        pedidos por protocolo ou CNPJ em um único ambiente.
+      </p>
+    </div>
+
+    <div class="brand-footer">
+      <span>FT4 REPRESENTAÇÕES • V1 ADM</span>
+      <a routerLink="/" class="back-public-link">← Voltar ao Catálogo Público</a>
+    </div>
+  </section>
+
+  <!-- METADE DIREITA FORMULÁRIO -->
+  <section class="login-form-panel">
+    <div class="login-card">
+      <div class="login-card-head">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Autenticação Administrativa</span>
+        <h2>Entrar no Painel</h2>
+        <p>Informe o usuário e senha configurados no backend (`ADMIN_USER` / `ADMIN_PASSWORD`).</p>
+      </div>
+
+      @if (erroLogin(); as erro) {
+        <div class="alert alert-danger" role="alert">
+          {{ erro }}
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="entrar()" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="admin-username">Usuário Administrativo</label>
+          <input
+            id="admin-username"
+            type="text"
+            formControlName="username"
+            class="input-field"
+            autocomplete="username"
+            placeholder="Ex.: admin"
+            [class.is-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid"
+          />
+          @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+            <span class="field-error">Informe o usuário administrativo.</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="admin-password">Senha</label>
+          <div class="password-wrap">
+            <input
+              id="admin-password"
+              [type]="mostrarSenha() ? 'text' : 'password'"
+              formControlName="password"
+              class="input-field password-input"
+              autocomplete="current-password"
+              placeholder="Digite sua senha"
+              [class.is-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+            />
+            <button
+              type="button"
+              class="toggle-pass-btn"
+              (click)="alternarSenha()"
+              [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+            >
+              {{ mostrarSenha() ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <span class="field-error">Informe a senha.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-submit" [disabled]="autenticando()">
+          {{ autenticando() ? 'Validando Credenciais...' : 'Acessar Painel ADM' }}
+        </button>
+      </form>
+
+      <div class="login-meta">
+        <span>Sessão armazenada exclusivamente em <strong>sessionStorage</strong>.</span>
+        <a routerLink="/" class="mobile-back-link">Ver catálogo público →</a>
+      </div>
+    </div>
+  </section>
+</div>

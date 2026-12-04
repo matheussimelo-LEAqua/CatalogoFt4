@@ -1,97 +1,124 @@
+<!-- 1. HERO ASSIMÉTRICO -->
 <section class="hero-section">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="eyebrow">Atendimento exclusivo para lojistas B2B</span>
-      <h1>Peças de bicicleta direto das principais fábricas para a sua loja</h1>
-      <p class="hero-subtitle">
-        Navegue pelas indústrias representadas pela FT4, monte uma única cesta online e envie seu
-        pré-pedido já estruturado e separado por fábrica para atendimento comercial imediato.
-      </p>
-
-      <div class="hero-actions">
-        <a routerLink="/catalogo" class="btn btn-primary">
-          Explorar Catálogo
-        </a>
-        <a routerLink="/" fragment="contato" class="btn btn-outline">
-          Falar com Comercial
-        </a>
-      </div>
-
-      <dl class="hero-metrics">
-        <div>
-          <dt>12 indústrias</dt>
-          <dd>Representação direta de fábrica</dd>
-        </div>
-        <div>
-          <dt>100% B2B</dt>
-          <dd>Exclusivo para oficinas e bike shops</dd>
-        </div>
-        <div>
-          <dt>Envio organizado</dt>
-          <dd>Pré-pedido separado por fábrica</dd>
-        </div>
-      </dl>
+  <div class="container">
+    <div class="hero-top-meta" appScrollReveal>
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        FT4 Representações • Catálogo para Lojistas
+      </span>
     </div>
 
-    <div class="hero-media">
-      <img
-        src="images/hero-bike-parts.jpg"
-        alt="Componentes metálicos de bicicleta em estúdio minimalista"
-        loading="eager"
-      >
+    <h1 class="hero-title display-anton" appScrollReveal [revealDelay]="60">
+      REPRESENTAÇÃO PARA QUEM MOVE O MERCADO DE BIKE
+    </h1>
+
+    <div class="hero-asymmetric">
+      <div class="hero-copy" appScrollReveal [revealDelay]="120">
+        <p class="hero-lead">
+          Conectamos sua bike shop diretamente às linhas oficiais de 12 fábricas representadas.
+          Pesquise por SKU, linha ou especificação técnica, monte sua cesta em minutos e gere o
+          pedido já separado por fábrica para atendimento imediato via WhatsApp.
+        </p>
+
+        <span class="hero-accent-line" aria-hidden="true"></span>
+
+        <div class="hero-actions">
+          <a routerLink="/catalogo" class="btn btn-primary">Explorar Catálogo</a>
+          <a routerLink="/pedido" class="btn btn-outline">Montar Pedido</a>
+        </div>
+      </div>
+
+      <div class="hero-media-frame" appScrollReveal [revealDelay]="180">
+        <img
+          [src]="media.heroBike.src"
+          [alt]="media.heroBike.alt"
+          class="hero-media-img"
+          [appParallax]="24"
+        />
+        <div class="media-caption">
+          <span>LINHA TÉCNICA</span>
+          <span>FT4 // CATÁLOGO OFICIAL</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="factories-section" aria-labelledby="fabricas-titulo">
-  <div class="container">
-    <header class="section-header">
-      <div>
-        <span class="eyebrow">Portfólio industrial</span>
-        <h2 id="fabricas-titulo">Fábricas Representadas</h2>
-      </div>
-      <a routerLink="/catalogo" class="section-link">
-        Ver catálogo completo &rarr;
-      </a>
-    </header>
+<!-- 2. FAIXA CINÉTICA + PEÇAS EM EVIDÊNCIA (CARROSSEL CLEAN 7 PEÇAS) -->
+<ft4-kinetic-marquee texto="PEÇAS DE ALTA PERFORMANCE • REPRESENTAÇÃO COMERCIAL • CATÁLOGO FT4" />
 
-    @if (carregandoFabricas()) {
-      <div class="factories-grid">
+<section class="featured-section">
+  <div class="container">
+    <div class="section-header" appScrollReveal>
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Destaque do Catálogo</span>
+        <h2 class="section-title">PEÇAS EM EVIDÊNCIA</h2>
+      </div>
+      <div class="featured-header-actions">
+        <div class="carousel-controls" aria-label="Controles do carrossel de peças">
+          <button
+            type="button"
+            class="carousel-nav-btn"
+            (click)="deslizarCarrossel(-1)"
+            aria-label="Ver peças anteriores"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.5 3.5L6 8L10.5 12.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="carousel-nav-btn"
+            (click)="deslizarCarrossel(1)"
+            aria-label="Ver próximas peças"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 3.5L10 8L5.5 12.5" />
+            </svg>
+          </button>
+        </div>
+        <a routerLink="/catalogo" class="btn btn-outline btn-sm">Ver Catálogo Completo</a>
+      </div>
+    </div>
+
+    @if (carregandoPecas()) {
+      <div class="carousel-skeleton-row">
         @for (item of skeletonItens; track item) {
-          <div class="factory-card skeleton-card">
-            <div class="skeleton skeleton-eyebrow"></div>
-            <div class="skeleton skeleton-title"></div>
-            <div class="skeleton skeleton-text"></div>
+          <div class="carousel-skeleton-card">
+            <div class="skeleton carousel-skeleton-img"></div>
+            <div class="skeleton carousel-skeleton-title"></div>
           </div>
         }
       </div>
-    } @else if (erroFabricas()) {
-      <div class="alert alert-danger factories-feedback">
-        <p>{{ erroFabricas() }}</p>
-        <button type="button" class="btn btn-outline btn-sm" (click)="carregarFabricas()">
-          Tentar novamente
-        </button>
-      </div>
-    } @else if (fabricas().length === 0) {
-      <div class="alert factories-feedback">
-        <p>Nenhuma fábrica ativa disponível no momento.</p>
-      </div>
     } @else {
-      <div class="factories-grid">
-        @for (fabrica of fabricas(); track fabrica.id; let idx = $index) {
+      <div
+        #carrosselTrack
+        class="carousel-track"
+        role="region"
+        aria-label="Carrossel de peças em evidência"
+        (mouseenter)="pausarCarrossel()"
+        (mouseleave)="retomarCarrossel()"
+        (focusin)="pausarCarrossel()"
+        (focusout)="retomarCarrossel()"
+        (touchstart)="pausarCarrossel()"
+        (touchend)="retomarCarrossel()"
+      >
+        @for (peca of pecasEmEvidencia(); track peca.chave) {
           <a
-            class="factory-card"
-            [routerLink]="['/catalogo']"
-            [queryParams]="{ fabricaId: fabrica.id }"
+            [routerLink]="peca.rota"
+            [queryParams]="peca.queryParams"
+            class="carousel-card"
+            [attr.aria-label]="'Ver ' + peca.nome + ' no catálogo'"
           >
-            <div class="factory-card-top">
-              <span class="factory-index">{{ (idx + 1).toString().padStart(2, '0') }}</span>
-              <span class="factory-arrow" aria-hidden="true">&rarr;</span>
+            <div class="carousel-media">
+              <img
+                [src]="obterImagemPeca(peca)"
+                [alt]="peca.nome"
+                loading="lazy"
+                (error)="marcarErroImagemPeca(peca.chave)"
+              />
             </div>
-            <h3>{{ fabrica.nome }}</h3>
-            <p>
-              {{ fabrica.categoriaResumo || 'Linha completa de peças e componentes para bicicletas.' }}
-            </p>
+            <p class="carousel-caption">{{ peca.nome }}</p>
           </a>
         }
       </div>
@@ -99,124 +126,197 @@
   </div>
 </section>
 
-<section id="sobre" class="about-section" aria-labelledby="sobre-titulo">
-  <div class="container about-grid">
-    <div class="about-copy">
-      <span class="eyebrow">Sobre a FT4 Representações</span>
-      <h2 id="sobre-titulo">Tradição comercial e agilidade no abastecimento da sua loja</h2>
-      <p>
-        A FT4 Representações conecta lojistas e oficinas de bicicletas às principais indústrias de
-        peças e componentes do setor, atuando exclusivamente no mercado B2B com atendimento consultivo
-        e transparente.
-      </p>
-      <p>
-        Com o catálogo digital, sua equipe pesquisa por fábrica, nome ou SKU técnico, monta uma
-        única cesta com itens de diversas marcas e recebe na hora o protocolo e o resumo pronto por
-        indústria para envio no WhatsApp comercial.
-      </p>
-
-      <div class="about-cta">
-        <a routerLink="/catalogo" class="btn btn-outline">
-          Acessar Catálogo por Fábrica
-        </a>
+<!-- 3. BLOCO DE IMPACTO LARANJA FULL-BLEED -->
+<section class="orange-impact-section">
+  <div class="container">
+    <div class="orange-impact-grid">
+      <div class="orange-headline" appScrollReveal>
+        <span class="eyebrow eyebrow-light">Adquira sua peça com confiança</span>
+        <h2 class="display-anton impact-title">PEDALANDO JUNTO COM A SUA LOJA</h2>
       </div>
-    </div>
 
-    <div class="about-media">
-      <img
-        src="images/sobre-ft4.jpg"
-        alt="Showroom e estoque organizado de peças de bicicleta da FT4 Representações"
-        loading="lazy"
-      >
+      <div class="orange-pillars">
+        <article class="pillar-card" appScrollReveal [revealDelay]="60">
+          <span class="pillar-num tabular-nums">01</span>
+          <h3>Conexão Direta com Fábricas</h3>
+          <p>
+            Portfólio oficial de 12 indústrias do setor de bicicletas reunido em um só catálogo
+            digital atualizado, sem intermediários desnecessários.
+          </p>
+        </article>
+
+        <article class="pillar-card" appScrollReveal [revealDelay]="130">
+          <span class="pillar-num tabular-nums">02</span>
+          <h3>Pedido Rápido sem Burocracia</h3>
+          <p>
+            Sem login obrigatório para navegar. Selecione as quantidades por SKU e receba o
+            protocolo do pedido já agrupado automaticamente por fábrica.
+          </p>
+        </article>
+
+        <article class="pillar-card" appScrollReveal [revealDelay]="200">
+          <span class="pillar-num tabular-nums">03</span>
+          <h3>Atendimento Personalizado via WhatsApp</h3>
+          <p>
+            Seu pedido gera uma mensagem comercial estruturada pronta para negociação de prazo,
+            condição comercial e faturamento direto com a equipe FT4.
+          </p>
+        </article>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="contato" class="contact-section" aria-labelledby="contato-titulo">
-  <div class="container contact-grid">
-    <div class="contact-copy">
-      <span class="eyebrow">Atendimento comercial</span>
-      <h2 id="contato-titulo">Fale diretamente com nossa equipe comercial</h2>
-      <p>
-        Precisa de tabela atualizada, condições por fábrica ou auxílio na reposição da sua loja?
-        Envie sua mensagem ou fale diretamente pelos nossos canais comerciais.
-      </p>
-
-      <div class="contact-channels">
-        <div class="channel-item">
-          <span class="channel-label">WhatsApp Comercial</span>
-          <a [href]="whatsappBaseUrl" target="_blank" rel="noopener noreferrer">
-            {{ whatsappDisplay }}
-          </a>
-        </div>
-        <div class="channel-item">
-          <span class="channel-label">E-mail</span>
-          <a [href]="'mailto:' + emailComercial">{{ emailComercial }}</a>
-        </div>
+<!-- 4. FÁBRICAS REPRESENTADAS (GRID ASSIMÉTRICO 4 COLUNAS) -->
+<section id="fabricas" class="fabricas-section">
+  <div class="container">
+    <div class="section-header" appScrollReveal>
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Portfólio Oficial</span>
+        <h2 class="section-title">FÁBRICAS REPRESENTADAS</h2>
       </div>
+      <a routerLink="/fabricas" class="btn btn-outline btn-sm">Ver Todas as Fábricas</a>
     </div>
 
-    <div class="contact-card">
-      <form [formGroup]="contatoForm" (ngSubmit)="enviarContatoWhatsapp()" novalidate>
-        <div class="form-group">
-          <label for="contato-loja">Nome da loja</label>
-          <input
-            id="contato-loja"
-            type="text"
-            class="input-field"
-            formControlName="nomeLoja"
-            placeholder="Ex.: Ciclo Center Bicicletas"
-            [class.is-invalid]="
-              contatoForm.controls.nomeLoja.touched && contatoForm.controls.nomeLoja.invalid
-            "
-          >
-          @if (contatoForm.controls.nomeLoja.touched && contatoForm.controls.nomeLoja.invalid) {
-            <span class="field-error">Informe o nome da sua loja.</span>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="contato-nome">Seu nome</label>
-          <input
-            id="contato-nome"
-            type="text"
-            class="input-field"
-            formControlName="nomeContato"
-            placeholder="Ex.: Mariana Alves"
-            [class.is-invalid]="
-              contatoForm.controls.nomeContato.touched && contatoForm.controls.nomeContato.invalid
-            "
-          >
-          @if (contatoForm.controls.nomeContato.touched && contatoForm.controls.nomeContato.invalid) {
-            <span class="field-error">Informe o nome do contato.</span>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="contato-mensagem">Como podemos ajudar?</label>
-          <textarea
-            id="contato-mensagem"
-            class="textarea-field"
-            formControlName="mensagem"
-            placeholder="Solicite tabela comercial, informe as fábricas de interesse ou tire sua dúvida..."
-            [class.is-invalid]="
-              contatoForm.controls.mensagem.touched && contatoForm.controls.mensagem.invalid
-            "
-          ></textarea>
-          @if (contatoForm.controls.mensagem.touched && contatoForm.controls.mensagem.invalid) {
-            <span class="field-error">Escreva uma mensagem breve para o atendimento.</span>
-          }
-        </div>
-
-        @if (contatoEnviado()) {
-          <p class="alert alert-success contact-success">
-            Mensagem pronta no WhatsApp comercial. Se a aba não abriu, utilize o número ao lado.
-          </p>
+    @if (carregandoFabricas()) {
+      <div class="fabricas-grid">
+        @for (item of skeletonItens; track item) {
+          <div class="fabrica-card fabrica-skeleton">
+            <div class="skeleton" style="height: 20px; width: 42px;"></div>
+            <div class="skeleton" style="height: 32px; width: 78%;"></div>
+            <div class="skeleton" style="height: 44px; width: 100%;"></div>
+          </div>
         }
-
-        <button type="submit" class="btn btn-primary contact-submit">
-          Iniciar Atendimento no WhatsApp
+      </div>
+    } @else if (erroFabricas()) {
+      <div class="alert alert-danger fabricas-alert">
+        <p>{{ erroFabricas() }}</p>
+        <button type="button" class="btn btn-outline btn-sm" (click)="carregarFabricas()">
+          Tentar Novamente
         </button>
+      </div>
+    } @else if (fabricasGaleria().length === 0) {
+      <div class="alert">
+        Nenhuma fábrica ativa cadastrada no momento. Acesse a Área ADM para cadastrar fábricas.
+      </div>
+    } @else {
+      <div class="fabricas-grid">
+        @for (fabrica of fabricasGaleria(); track fabrica.id; let idx = $index) {
+          <a
+            [routerLink]="['/fabricas', fabrica.slug]"
+            class="fabrica-card"
+            [class.is-tall]="idx % 2 === 1"
+            appScrollReveal
+            [revealDelay]="(idx % 4) * 70"
+          >
+            <div class="fabrica-card-top">
+              <span class="fabrica-index tabular-nums">{{ formatarIndice(idx) }}</span>
+              <span class="fabrica-arrow" aria-hidden="true">↗</span>
+            </div>
+
+            <div class="fabrica-card-bottom">
+              <h3 class="fabrica-nome">{{ fabrica.nome }}</h3>
+              <p class="fabrica-resumo">
+                {{ fabrica.categoriaResumo || 'Linha completa de peças e componentes para bike shops.' }}
+              </p>
+              <span class="fabrica-cta">Explorar linha →</span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 5. BANNER FOTOGRÁFICO COM CARD FLUTUANTE CENTRAL -->
+<section class="banner-section">
+  <div class="banner-media">
+    <img
+      [src]="media.bannerWorkshop.src"
+      [alt]="media.bannerWorkshop.alt"
+      class="banner-img"
+      [appParallax]="28"
+    />
+    <div class="banner-scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="container banner-inner">
+    <div class="banner-card" appScrollReveal>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Atendimento Direto ao Lojista</span>
+      <h2 class="banner-title">PRECISA REPOR ESTOQUE COM AGILIDADE?</h2>
+      <p class="banner-text">
+        Envie sua relação de peças pelo fluxo de pedido ou acione diretamente o representante
+        FT4 no WhatsApp para cotações e condições por fábrica.
+      </p>
+      <div class="banner-actions">
+        <a routerLink="/pedido" class="btn btn-primary">Ir para Pedido</a>
+        <a [href]="whatsappBaseUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. FAIXA LARANJA DE CONTATO / DÚVIDAS -->
+<section class="contact-band">
+  <div class="container">
+    <div class="contact-band-grid">
+      <div class="contact-band-copy" appScrollReveal>
+        <span class="eyebrow eyebrow-light">Fale com a Representação</span>
+        <h2 class="display-anton contact-band-title">LEVE AS 12 FÁBRICAS DA FT4 PARA A SUA LOJA</h2>
+        <p>
+          Para enviar seu pedido organizado por fábrica, clique em Montar Pedido. Se preferir
+          tirar alguma dúvida técnica ou comercial, envie sua mensagem ao lado e fale direto com
+          nosso representante pelo WhatsApp.
+        </p>
+        <div class="contact-band-links">
+          <a routerLink="/pedido" class="btn btn-white">Montar Pedido</a>
+          <a [href]="'mailto:' + emailComercial" class="btn btn-outline-light">Enviar E-mail</a>
+        </div>
+      </div>
+
+      <form
+        class="contact-quick-form"
+        [formGroup]="contatoForm"
+        (ngSubmit)="enviarContatoWhatsapp()"
+        novalidate
+        appScrollReveal
+        [revealDelay]="100"
+      >
+        <div class="quick-form-row">
+          <input
+            type="text"
+            formControlName="nomeLoja"
+            class="input-field"
+            placeholder="Nome da sua loja"
+            [class.is-invalid]="contatoForm.controls.nomeLoja.touched && contatoForm.controls.nomeLoja.invalid"
+          />
+          <input
+            type="text"
+            formControlName="nomeContato"
+            class="input-field"
+            placeholder="Seu nome"
+            [class.is-invalid]="contatoForm.controls.nomeContato.touched && contatoForm.controls.nomeContato.invalid"
+          />
+        </div>
+
+        <textarea
+          formControlName="mensagem"
+          class="textarea-field"
+          rows="3"
+          placeholder="Tem alguma dúvida? Descreva aqui..."
+          [class.is-invalid]="contatoForm.controls.mensagem.touched && contatoForm.controls.mensagem.invalid"
+        ></textarea>
+
+        <div class="quick-form-footer">
+          @if (contatoEnviado()) {
+            <span class="sent-feedback">Mensagem preparada no WhatsApp ✓</span>
+          } @else {
+            <span class="quick-hint">Resposta direta via WhatsApp comercial FT4</span>
+          }
+          <button type="submit" class="btn btn-ink">Chamar Representante</button>
+        </div>
       </form>
     </div>
   </div>

@@ -136,6 +136,24 @@ class FabricaServiceTest {
     }
 
     @Test
+    @DisplayName("deve listar todas as fábricas para área administrativa incluindo inativas")
+    void deveListarTodasAdmin() {
+        // ARRANGE
+        Fabrica ativa = fabrica(1L, "Absolute", "absolute");
+        Fabrica inativa = fabrica(2L, "Shimano", "shimano");
+        inativa.desativar();
+        when(fabricaRepository.findAllByOrderByAtivaDescNomeAsc()).thenReturn(List.of(ativa, inativa));
+
+        // ACT
+        var resultado = service.listarTodasAdmin();
+
+        // ASSERT
+        assertEquals(2, resultado.size());
+        assertTrue(resultado.get(0).ativa());
+        assertFalse(resultado.get(1).ativa());
+    }
+
+    @Test
     @DisplayName("deve lançar 404 ao ativar ou desativar fábrica inexistente")
     void deveLancar404ParaFabricaInexistente() {
         // ARRANGE

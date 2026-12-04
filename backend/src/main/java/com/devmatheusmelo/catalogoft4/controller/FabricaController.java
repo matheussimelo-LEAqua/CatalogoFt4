@@ -101,4 +101,19 @@ public class FabricaController {
         fabricaService.desativar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(
+            summary = "Listar todas as fábricas (Admin)",
+            description = "Retorna todas as fábricas cadastradas, incluindo ativas e inativas, ordenadas por status e nome."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista completa de fábricas retornada com sucesso"),
+            @ApiResponse(responseCode = "401", description = "Credenciais administrativas ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem permissão de administrador")
+    })
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @GetMapping("/admin/fabricas")
+    public ResponseEntity<List<FabricaResponse>> listarTodasAdmin() {
+        return ResponseEntity.ok(fabricaService.listarTodasAdmin());
+    }
 }

@@ -2,6 +2,8 @@ package com.devmatheusmelo.catalogoft4.repository;
 
 import com.devmatheusmelo.catalogoft4.domain.Produto;
 import java.util.List;
+
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,4 +39,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
             @Param("fabricaId") Long fabricaId,
             @Param("q") String q
     );
+
+    @EntityGraph(attributePaths = "fabrica")
+    List<Produto> findAllByOrderByAtivoDescNomeAsc();
 }

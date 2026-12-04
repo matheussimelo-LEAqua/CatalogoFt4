@@ -1,59 +1,36 @@
-@if (produto; as item) {
-  <div class="modal-backdrop" (click)="fechar.emit()" aria-hidden="true"></div>
+@if (produto) {
+  <div class="modal-backdrop" (click)="fechar.emit()"></div>
 
-  <div
-    class="modal-dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="specs-modal-title"
-  >
-    <header class="modal-header">
-      <div>
-        <span class="eyebrow">{{ item.fabricaNome }} &middot; {{ item.codigoSku }}</span>
-        <h2 id="specs-modal-title">{{ item.nome }}</h2>
+  <div class="modal-dialog" role="dialog" aria-modal="true" [attr.aria-label]="produto.nome">
+    <div class="modal-header">
+      <div class="modal-badges">
+        <span class="badge-orange">{{ produto.fabricaNome }}</span>
+        <span class="badge-subtle tabular-nums">SKU {{ produto.codigoSku }}</span>
       </div>
-      <button
-        type="button"
-        class="close-btn"
-        (click)="fechar.emit()"
-        aria-label="Fechar especificações"
-      >
-        &times;
+      <button type="button" class="close-btn" (click)="fechar.emit()" aria-label="Fechar especificações">
+        ×
       </button>
-    </header>
+    </div>
 
     <div class="modal-body">
-      <div class="spec-price">
-        <span>Valor de referência</span>
-        <strong [class.is-consulta]="item.preco === null">
-          {{ formatarMoeda(item.preco) }}
-        </strong>
-      </div>
+      <h3>{{ produto.nome }}</h3>
+      <p class="modal-price tabular-nums">{{ formatarMoeda(produto.preco) }}</p>
 
-      <div class="spec-section">
-        <h3>Especificações Técnicas</h3>
-        @if (item.especificacoes) {
-          <p class="spec-text">{{ item.especificacoes }}</p>
-        } @else {
-          <p class="spec-empty">
-            Especificações técnicas detalhadas não informadas para este SKU. Consulte o atendimento
-            comercial para ficha completa.
-          </p>
-        }
+      <div class="specs-box">
+        <span class="eyebrow">Especificações Técnicas</span>
+        <p>{{ produto.especificacoes || 'Especificações detalhadas disponíveis sob consulta técnica com a equipe FT4.' }}</p>
       </div>
     </div>
 
-    <footer class="modal-footer">
-      <button type="button" class="btn btn-outline btn-sm" (click)="fechar.emit()">
-        Fechar
-      </button>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="fechar.emit()">Fechar</button>
       <button
         type="button"
         class="btn btn-primary btn-sm"
-        (click)="adicionar.emit(item); fechar.emit()"
+        (click)="adicionar.emit(produto); fechar.emit()"
       >
-        Adicionar à Cesta
+        Adicionar ao Pedido
       </button>
-    </footer>
+    </div>
   </div>
 }

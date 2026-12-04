@@ -102,3 +102,29 @@ export function naoEmBrancoValidator(): ValidatorFn {
     return null;
   };
 }
+
+export function gerarSlug(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+}
+
+const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+export function formatarDataHora(iso: string | null | undefined): string {
+  if (!iso) {
+    return '-';
+  }
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) {
+    return iso;
+  }
+  return formatadorDataHora.format(data);
+}

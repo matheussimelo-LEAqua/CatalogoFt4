@@ -1,0 +1,91 @@
+<section class="fabricas-hero">
+  <div class="container">
+    <div class="fabricas-hero-top" appScrollReveal>
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Portfólio Oficial FT4
+      </span>
+      <a routerLink="/catalogo" class="btn btn-outline btn-sm">Explorar Catálogo Completo</a>
+    </div>
+
+    <h1 class="fabricas-title display-anton" appScrollReveal [revealDelay]="60">
+      FÁBRICAS REPRESENTADAS
+    </h1>
+
+    <p class="fabricas-subtitle" appScrollReveal [revealDelay]="110">
+      Selecione uma fábrica para acessar diretamente sua linha completa de peças e montar o
+      pedido da sua loja.
+    </p>
+  </div>
+</section>
+
+<section class="fabricas-list-section">
+  <div class="container">
+    @if (carregando()) {
+      <div class="fabricas-stack">
+        @for (item of skeletonItens; track item) {
+          <div class="fabrica-row fabrica-row-skeleton">
+            <div class="fabrica-row-media">
+              <div class="skeleton skeleton-media"></div>
+            </div>
+            <div class="fabrica-row-info">
+              <div class="skeleton" style="height: 20px; width: 48px;"></div>
+              <div class="skeleton" style="height: 46px; width: 68%;"></div>
+              <div class="skeleton" style="height: 18px; width: 132px;"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (erro()) {
+      <div class="alert alert-danger fabricas-feedback">
+        <p>{{ erro() }}</p>
+        <button type="button" class="btn btn-outline btn-sm" (click)="carregarFabricas()">
+          Tentar Novamente
+        </button>
+      </div>
+    } @else if (fabricas().length === 0) {
+      <div class="alert fabricas-feedback">
+        <p>Nenhuma fábrica ativa disponível no catálogo no momento.</p>
+        <a routerLink="/catalogo" class="btn btn-outline btn-sm">Ir para o Catálogo</a>
+      </div>
+    } @else {
+      <div class="fabricas-stack">
+        @for (fabrica of fabricas(); track fabrica.id; let idx = $index) {
+          @let midia = obterMidia(fabrica, idx);
+          <a
+            [routerLink]="['/fabricas', fabrica.slug]"
+            class="fabrica-row"
+            appScrollReveal
+            [revealDelay]="(idx % 3) * 60"
+            [attr.aria-label]="'Ver catálogo da fábrica ' + fabrica.nome"
+          >
+            <div class="fabrica-row-media">
+              @if (!imagensComErro()[fabrica.id]) {
+                <img
+                  [src]="midia.src"
+                  [alt]="midia.alt"
+                  loading="lazy"
+                  (error)="marcarErroImagem(fabrica.id)"
+                />
+              } @else {
+                <div class="fabrica-media-fallback">
+                  <span class="eyebrow">FT4 // LINHA OFICIAL</span>
+                  <strong class="display-anton">{{ fabrica.nome }}</strong>
+                </div>
+              }
+            </div>
+
+            <div class="fabrica-row-info">
+              <span class="fabrica-row-index tabular-nums">{{ formatarIndice(idx) }}</span>
+              <h2 class="fabrica-row-name">{{ fabrica.nome }}</h2>
+              <span class="fabrica-row-cta">
+                <span>Ver catálogo</span>
+                <span class="fabrica-row-arrow" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>

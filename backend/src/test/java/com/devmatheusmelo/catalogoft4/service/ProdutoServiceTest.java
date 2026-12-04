@@ -161,6 +161,25 @@ class ProdutoServiceTest {
     }
 
     @Test
+    @DisplayName("deve listar todos os produtos para área administrativa incluindo inativos")
+    void deveListarTodosAdmin() {
+        // ARRANGE
+        Fabrica fabrica = fabrica(4L, "Shimano", "shimano");
+        Produto ativo = produto(27L, fabrica, "SHM-HG51", "Cassete HG51", null);
+        Produto inativo = produto(28L, fabrica, "SHM-M6100", "Câmbio Deore", null);
+        inativo.desativar();
+        when(produtoRepository.findAllByOrderByAtivoDescNomeAsc()).thenReturn(List.of(ativo, inativo));
+
+        // ACT
+        var resultado = service.listarTodosAdmin();
+
+        // ASSERT
+        assertEquals(2, resultado.size());
+        assertTrue(resultado.get(0).ativo());
+        assertFalse(resultado.get(1).ativo());
+    }
+
+    @Test
     @DisplayName("deve lançar 404 ao ativar ou desativar produto inexistente")
     void deveLancar404ParaProdutoInexistente() {
         // ARRANGE

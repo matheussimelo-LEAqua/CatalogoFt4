@@ -12,4 +12,6 @@ public interface FabricaRepository extends JpaRepository<Fabrica, Long> {
     Optional<Fabrica> findBySlugAndAtivaTrue(String slug);
 
     boolean existsBySlug(String slug);
+
+    List<Fabrica> findAllByOrderByAtivaDescNomeAsc();
 }

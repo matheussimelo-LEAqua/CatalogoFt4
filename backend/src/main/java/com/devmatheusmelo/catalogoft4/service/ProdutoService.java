@@ -67,6 +67,14 @@ public class ProdutoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado"));
     }
 
+    @Transactional(readOnly = true)
+    public List<ProdutoResponse> listarTodosAdmin() {
+        return produtoRepository.findAllByOrderByAtivoDescNomeAsc()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     private ProdutoResponse toResponse(Produto produto) {
         Fabrica fabrica = produto.getFabrica();
         return new ProdutoResponse(

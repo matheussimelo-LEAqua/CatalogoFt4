@@ -1,20 +1,23 @@
 import {
   Component,
   DestroyRef,
-  HostListener,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { FabricaResponse, ProdutoResponse } from '../../core/models/catalogo.models';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CestaService } from '../../core/services/cesta.service';
+import { ToastService } from '../../core/services/toast.service';
 import { EspecificacoesModalComponent } from '../../shared/components/especificacoes-modal/especificacoes-modal.component';
 import { ProdutoCardComponent } from '../../shared/components/produto-card/produto-card.component';
+import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
+
+type OrdenacaoCatalogo = 'padrao' | 'nome-asc' | 'preco-asc' | 'preco-desc';
 
 interface FiltroBusca {
   fabricaId: number | null;
@@ -25,13 +28,14 @@ interface FiltroBusca {
 @Component({
   selector: 'ft4-catalogo-page',
   standalone: true,
-  imports: [ProdutoCardComponent, EspecificacoesModalComponent],
+  imports: [RouterLink, ProdutoCardComponent, EspecificacoesModalComponent, ScrollRevealDirective],
   templateUrl: './catalogo-page.component.html',
   styleUrl: './catalogo-page.component.scss',
 })
 export class CatalogoPageComponent implements OnInit {
   private readonly catalogoService = inject(CatalogoService);
   private readonly cestaService = inject(CestaService);
+  private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -43,19 +47,24 @@ export class CatalogoPageComponent implements OnInit {
   readonly fabricas = signal<FabricaResponse[]>([]);
   readonly produtos = signal<ProdutoResponse[]>([]);
   readonly fabricaSelecionadaId = signal<number | null>(null);
+  readonly fabricaRotaSlug = signal<FabricaResponse | null>(null);
+  readonly slugNaoEncontrado = signal<string | null>(null);
   readonly termoBusca = signal<string>('');
+  readonly ordenacao = signal<OrdenacaoCatalogo>('padrao');
 
   readonly carregandoFabricas = signal(true);
   readonly carregandoProdutos = signal(true);
   readonly erroFabricas = signal<string | null>(null);
   readonly erroProdutos = signal<string | null>(null);
 
-  readonly filtrosMobileAberto = signal(false);
   readonly produtoEspecificacoes = signal<ProdutoResponse | null>(null);
-
   readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
   readonly fabricaSelecionada = computed<FabricaResponse | null>(() => {
+    const porSlug = this.fabricaRotaSlug();
+    if (porSlug) {
+      return porSlug;
+    }
     const id = this.fabricaSelecionadaId();
     if (id === null) {
       return null;
@@ -63,21 +72,46 @@ export class CatalogoPageComponent implements OnInit {
     return this.fabricas().find((fabrica) => fabrica.id === id) ?? null;
   });
 
-  readonly temFiltrosAtivos = computed(
-    () => this.fabricaSelecionadaId() !== null || this.termoBusca().trim().length > 0
-  );
+  readonly produtosOrdenados = computed<ProdutoResponse[]>(() => {
+    const lista = [...this.produtos()];
+    const ordem = this.ordenacao();
 
-  @HostListener('document:keydown.escape')
-  aoPressionarEscape(): void {
-    if (this.filtrosMobileAberto()) {
-      this.filtrosMobileAberto.set(false);
+    if (ordem === 'nome-asc') {
+      return lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
     }
-  }
+
+    if (ordem === 'preco-asc') {
+      return lista.sort((a, b) => {
+        if (a.preco === null && b.preco === null) return 0;
+        if (a.preco === null) return 1;
+        if (b.preco === null) return -1;
+        return a.preco - b.preco;
+      });
+    }
+
+    if (ordem === 'preco-desc') {
+      return lista.sort((a, b) => {
+        if (a.preco === null && b.preco === null) return 0;
+        if (a.preco === null) return 1;
+        if (b.preco === null) return -1;
+        return b.preco - a.preco;
+      });
+    }
+
+    return lista;
+  });
+
+  readonly temFiltrosAtivos = computed(
+    () =>
+      this.fabricaSelecionadaId() !== null ||
+      this.termoBusca().trim().length > 0 ||
+      this.ordenacao() !== 'padrao'
+  );
 
   ngOnInit(): void {
     this.carregarFabricas();
     this.configurarPipelineDeBusca();
-    this.observarQueryParams();
+    this.observarRota();
   }
 
   carregarFabricas(): void {
@@ -99,11 +133,22 @@ export class CatalogoPageComponent implements OnInit {
       });
   }
 
-  selecionarFabrica(fabricaId: number | null): void {
-    this.fabricaSelecionadaId.set(fabricaId);
-    this.filtrosMobileAberto.set(false);
-    this.atualizarUrl(fabricaId, this.termoBusca());
-    this.solicitarProdutos();
+  selecionarFabrica(fabrica: FabricaResponse | null): void {
+    this.slugNaoEncontrado.set(null);
+    const q = this.termoBusca().trim();
+
+    if (!fabrica) {
+      this.fabricaRotaSlug.set(null);
+      this.fabricaSelecionadaId.set(null);
+      void this.router.navigate(['/catalogo'], {
+        queryParams: { q: q.length > 0 ? q : null },
+      });
+      return;
+    }
+
+    void this.router.navigate(['/fabricas', fabrica.slug], {
+      queryParams: { q: q.length > 0 ? q : null },
+    });
   }
 
   aoDigitarBusca(event: Event): void {
@@ -112,12 +157,18 @@ export class CatalogoPageComponent implements OnInit {
     this.buscaInput$.next(valor);
   }
 
+  aoMudarOrdenacao(event: Event): void {
+    const valor = (event.target as HTMLSelectElement).value as OrdenacaoCatalogo;
+    this.ordenacao.set(valor);
+  }
+
   limparFiltros(): void {
-    this.fabricaSelecionadaId.set(null);
     this.termoBusca.set('');
-    this.filtrosMobileAberto.set(false);
-    this.atualizarUrl(null, '');
-    this.solicitarProdutos();
+    this.ordenacao.set('padrao');
+    this.slugNaoEncontrado.set(null);
+    this.fabricaRotaSlug.set(null);
+    this.fabricaSelecionadaId.set(null);
+    void this.router.navigate(['/catalogo']);
   }
 
   tentarNovamente(): void {
@@ -129,10 +180,15 @@ export class CatalogoPageComponent implements OnInit {
 
   adicionarNaCesta(evento: { produto: ProdutoResponse; quantidade: number }): void {
     this.cestaService.adicionar(evento.produto, evento.quantidade);
+    this.toastService.success(
+      'Item adicionado ao pedido',
+      `${evento.quantidade}x ${evento.produto.nome}`
+    );
   }
 
   adicionarUmPeloModal(produto: ProdutoResponse): void {
     this.cestaService.adicionar(produto, 1);
+    this.toastService.success('Item adicionado ao pedido', `1x ${produto.nome}`);
   }
 
   abrirEspecificacoes(produto: ProdutoResponse): void {
@@ -143,19 +199,11 @@ export class CatalogoPageComponent implements OnInit {
     this.produtoEspecificacoes.set(null);
   }
 
-  abrirFiltrosMobile(): void {
-    this.filtrosMobileAberto.set(true);
-  }
-
-  fecharFiltrosMobile(): void {
-    this.filtrosMobileAberto.set(false);
-  }
-
   private configurarPipelineDeBusca(): void {
     this.buscaInput$
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .pipe(debounceTime(280), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((termo) => {
-        this.atualizarUrl(this.fabricaSelecionadaId(), termo);
+        this.atualizarQueryBusca(termo);
         this.solicitarProdutos();
       });
 
@@ -168,7 +216,7 @@ export class CatalogoPageComponent implements OnInit {
           return this.catalogoService.buscarProdutos(filtro.fabricaId, filtro.q).pipe(
             catchError(() => {
               this.erroProdutos.set(
-                'Não foi possível consultar o catálogo agora. Verifique se a API está disponível e tente novamente.'
+                'Não foi possível consultar o catálogo agora. Verifique se a API está disponível.'
               );
               return of<ProdutoResponse[] | null>(null);
             })
@@ -184,28 +232,51 @@ export class CatalogoPageComponent implements OnInit {
       });
   }
 
-  private observarQueryParams(): void {
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const fabricaIdParam = params.get('fabricaId');
-        const parsedId =
-          fabricaIdParam !== null && /^\d+$/.test(fabricaIdParam)
-            ? Number.parseInt(fabricaIdParam, 10)
-            : null;
-        const qParam = params.get('q') ?? '';
+  private observarRota(): void {
+    combineLatest([this.route.paramMap, this.route.queryParamMap])
+      .pipe(
+        switchMap(([params, queryParams]) => {
+          const slug = params.get('slug');
+          const qParam = queryParams.get('q') ?? '';
+          const fabricaIdParam = queryParams.get('fabricaId');
 
-        const mudouFabrica = this.fabricaSelecionadaId() !== parsedId;
-        const mudouTermo = this.termoBusca() !== qParam;
+          if (this.termoBusca() !== qParam) {
+            this.termoBusca.set(qParam);
+          }
 
-        if (mudouFabrica) {
+          if (slug) {
+            this.carregandoProdutos.set(true);
+            return this.catalogoService.buscarFabricaPorSlug(slug).pipe(
+              catchError(() => {
+                this.slugNaoEncontrado.set(slug);
+                this.fabricaRotaSlug.set(null);
+                this.fabricaSelecionadaId.set(null);
+                this.produtos.set([]);
+                this.carregandoProdutos.set(false);
+                return of<FabricaResponse | null>(null);
+              })
+            );
+          }
+
+          this.slugNaoEncontrado.set(null);
+          this.fabricaRotaSlug.set(null);
+          const parsedId =
+            fabricaIdParam !== null && /^\d+$/.test(fabricaIdParam)
+              ? Number.parseInt(fabricaIdParam, 10)
+              : null;
           this.fabricaSelecionadaId.set(parsedId);
+          this.solicitarProdutos();
+          return of<FabricaResponse | null>(null);
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((fabricaPorSlug) => {
+        if (fabricaPorSlug) {
+          this.slugNaoEncontrado.set(null);
+          this.fabricaRotaSlug.set(fabricaPorSlug);
+          this.fabricaSelecionadaId.set(fabricaPorSlug.id);
+          this.solicitarProdutos();
         }
-        if (mudouTermo) {
-          this.termoBusca.set(qParam);
-        }
-
-        this.solicitarProdutos();
       });
   }
 
@@ -228,12 +299,13 @@ export class CatalogoPageComponent implements OnInit {
     this.dispararConsulta$.next({ ...filtroAtual, forcar });
   }
 
-  private atualizarUrl(fabricaId: number | null, q: string): void {
+  private atualizarQueryBusca(q: string): void {
     const termo = q.trim();
+    const isRotaSlug = Boolean(this.route.snapshot.paramMap.get('slug'));
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        fabricaId: fabricaId ?? null,
+        ...(isRotaSlug ? {} : { fabricaId: this.fabricaSelecionadaId() ?? null }),
         q: termo.length > 0 ? termo : null,
       },
       replaceUrl: true,

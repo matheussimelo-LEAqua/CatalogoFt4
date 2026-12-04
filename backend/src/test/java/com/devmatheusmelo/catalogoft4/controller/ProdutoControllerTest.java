@@ -272,6 +272,59 @@ class ProdutoControllerTest {
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
+    @Test
+    @DisplayName("deve retornar 401 ao listar todos os produtos admin sem credenciais")
+    void deveRetornar401AoListarTodosProdutosAdminSemCredenciais() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/produtos"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("WWW-Authenticate"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.mensagem").value("Credenciais ausentes ou inválidas"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+        verify(produtoService, never()).listarTodosAdmin();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("deve retornar 403 ao listar todos os produtos admin sem ROLE_ADMIN")
+    void deveRetornar403AoListarTodosProdutosAdminSemRoleAdmin() throws Exception {
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/produtos"))
+                .andExpect(status().isForbidden());
+        verify(produtoService, never()).listarTodosAdmin();
+    }
+
+    @Test
+    @DisplayName("deve listar produtos ativos e inativos com status 200 usando HTTP Basic válido")
+    void deveListarTodosProdutosAdmin() throws Exception {
+        // ARRANGE
+        ProdutoResponse ativo = produtoResponse();
+        ProdutoResponse inativo = new ProdutoResponse(
+                28L,
+                "SHM-RD-M6100",
+                "Câmbio Deore M6100",
+                "12 velocidades",
+                new BigDecimal("349.90"),
+                null,
+                false,
+                4L,
+                "Shimano",
+                "shimano"
+        );
+        when(produtoService.listarTodosAdmin()).thenReturn(List.of(ativo, inativo));
+
+        // ACT e ASSERT
+        mockMvc.perform(get("/api/admin/produtos")
+                        .with(httpBasic(adminUsername, adminPassword)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].codigoSku").value("SHM-HG51"))
+                .andExpect(jsonPath("$[0].ativo").value(true))
+                .andExpect(jsonPath("$[1].codigoSku").value("SHM-RD-M6100"))
+                .andExpect(jsonPath("$[1].ativo").value(false));
+    }
+
     private ProdutoResponse produtoResponse() {
         return new ProdutoResponse(
                 27L,

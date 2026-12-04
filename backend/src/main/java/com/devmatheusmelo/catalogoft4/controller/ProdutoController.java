@@ -96,4 +96,19 @@ public class ProdutoController {
         produtoService.desativar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(
+            summary = "Listar todos os produtos (Admin)",
+            description = "Retorna todos os produtos cadastrados, incluindo ativos e inativos, ordenados por status e nome."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista completa de produtos retornada com sucesso"),
+            @ApiResponse(responseCode = "401", description = "Credenciais administrativas ausentes ou inválidas"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem permissão de administrador")
+    })
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @GetMapping("/admin/produtos")
+    public ResponseEntity<List<ProdutoResponse>> listarTodosAdmin() {
+        return ResponseEntity.ok(produtoService.listarTodosAdmin());
+    }
 }

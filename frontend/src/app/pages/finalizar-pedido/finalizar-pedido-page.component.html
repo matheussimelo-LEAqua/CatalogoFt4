@@ -1,349 +1,315 @@
-<section class="checkout-page">
+<section class="pedido-page">
   <div class="container">
     @if (pedidoConfirmado(); as pedido) {
-      <div class="confirmation-wrapper">
-        <header class="confirmation-header">
-          <span class="eyebrow">Pré-pedido registrado com sucesso</span>
-          <h1>Pedido pronto para envio comercial</h1>
-          <p>
-            Seu pré-pedido foi salvo no histórico da FT4 Representações e já está organizado por
-            fábrica. Envie agora pelo WhatsApp ou copie o resumo abaixo.
-          </p>
+      <!-- TELA DE CONFIRMAÇÃO (201 CREATED) -->
+      <div class="confirmation-shell" appScrollReveal>
+        <div class="confirmation-hero">
+          <div class="confirmation-top">
+            <span class="badge-orange">Pedido Registrado • 201</span>
+            <h1 class="display-anton confirmation-title">PEDIDO GERADO COM SUCESSO</h1>
+            <p class="confirmation-lead">
+              Seu pedido foi salvo no histórico da FT4 e já está organizado por fábrica.
+              Envie agora pelo WhatsApp para agilizar o atendimento comercial.
+            </p>
+          </div>
 
           <div class="protocol-box">
-            <span>Protocolo de atendimento</span>
-            <strong>{{ pedido.protocolo }}</strong>
+            <span class="protocol-label">Protocolo Oficial</span>
+            <strong class="protocol-code tabular-nums">{{ pedido.protocolo }}</strong>
+            <span class="protocol-meta">
+              {{ pedido.nomeLoja }} • CNPJ {{ aplicarMascaraCnpj(pedido.cnpj) }}
+            </span>
           </div>
-        </header>
+        </div>
 
         <div class="confirmation-grid">
           <div class="confirmation-card">
-            <h2>Resumo por Fábrica</h2>
+            <div class="card-head">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Itens Agrupados por Fábrica</span>
+              <h2>Resumo do Pedido</h2>
+            </div>
 
-            <dl class="customer-summary">
-              <div>
-                <dt>Loja</dt>
-                <dd>{{ pedido.nomeLoja }}</dd>
-              </div>
-              <div>
-                <dt>CNPJ</dt>
-                <dd>{{ aplicarMascaraCnpj(pedido.cnpj) }}</dd>
-              </div>
-              <div>
-                <dt>Comprador</dt>
-                <dd>{{ pedido.nomeComprador }}</dd>
-              </div>
-              <div>
-                <dt>WhatsApp</dt>
-                <dd>{{ pedido.whatsapp }}</dd>
-              </div>
-              @if (pedido.observacoes) {
-                <div class="full-row">
-                  <dt>Observações</dt>
-                  <dd>{{ pedido.observacoes }}</dd>
-                </div>
-              }
-            </dl>
-
-            <div class="confirmed-groups">
+            <div class="groups-stack">
               @for (grupo of pedido.gruposPorFabrica; track grupo.fabricaId) {
-                <section class="summary-group">
-                  <header class="summary-group-header">
-                    <h3>{{ grupo.fabricaNome }}</h3>
-                    <span>
-                      {{ grupo.itens.length }}
-                      {{ grupo.itens.length === 1 ? 'item' : 'itens' }}
-                    </span>
-                  </header>
-
+                <div class="confirmed-group">
+                  <div class="confirmed-group-header">
+                    <span class="badge-orange">{{ grupo.fabricaNome }}</span>
+                    <span class="tabular-nums">{{ grupo.itens.length }} {{ grupo.itens.length === 1 ? 'item' : 'itens' }}</span>
+                  </div>
                   <ul class="confirmed-items">
                     @for (item of grupo.itens; track item.produtoId) {
                       <li>
                         <div>
-                          <span class="item-sku">{{ item.codigoSku }}</span>
-                          <strong>{{ item.produtoNome }}</strong>
+                          <strong class="item-name">{{ item.produtoNome }}</strong>
+                          <span class="item-sku tabular-nums">SKU {{ item.codigoSku }}</span>
                         </div>
-                        <div class="confirmed-item-meta">
-                          <span>Qtd: {{ item.quantidade }}</span>
-                          <span class="item-price" [class.is-consulta]="item.precoUnitario === null">
-                            {{ formatarMoeda(item.precoUnitario) }}
-                          </span>
+                        <div class="item-right tabular-nums">
+                          <strong>{{ item.quantidade }}x</strong>
+                          <span>{{ formatarMoeda(item.precoUnitario) }}</span>
                         </div>
                       </li>
                     }
                   </ul>
-                </section>
+                </div>
               }
             </div>
           </div>
 
-          <div class="confirmation-card message-card">
-            <h2>Mensagem para WhatsApp</h2>
-            <p class="message-hint">
-              Pré-visualização do texto estruturado gerado pelo sistema para atendimento comercial:
-            </p>
+          <div class="confirmation-card">
+            <div class="card-head">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Mensagem Estruturada</span>
+              <h2>Enviar para Atendimento</h2>
+            </div>
 
             <pre class="whatsapp-preview">{{ pedido.mensagemWhatsapp }}</pre>
 
             <div class="confirmation-actions">
-              <button
-                type="button"
-                class="btn btn-primary"
-                (click)="abrirWhatsappComPedido()"
-              >
-                Enviar Pedido pelo WhatsApp
+              <button type="button" class="btn btn-primary btn-full" (click)="abrirWhatsappComPedido()">
+                Abrir WhatsApp com Pedido
               </button>
-
-              <button
-                type="button"
-                class="btn btn-outline"
-                (click)="copiarResumo()"
-              >
-                {{ resumoCopiado() ? 'Copiado!' : 'Copiar Resumo do Pedido' }}
+              <button type="button" class="btn btn-outline btn-full" (click)="copiarResumo()">
+                {{ resumoCopiado() ? 'Resumo Copiado ✓' : 'Copiar Texto Formatado' }}
               </button>
+              <a routerLink="/catalogo" class="btn btn-ghost btn-sm btn-full">
+                Voltar ao Catálogo
+              </a>
             </div>
-
-            <a routerLink="/catalogo" class="back-link">
-              &larr; Voltar ao catálogo e montar novo pré-pedido
-            </a>
           </div>
         </div>
       </div>
-    } @else if (cestaService.estaVazia()) {
-      <div class="empty-checkout">
-        <span class="eyebrow">Cesta vazia</span>
-        <h1>Nenhum item selecionado para o pré-pedido</h1>
-        <p>
-          Explore o catálogo por fábrica ou pesquise por SKU para adicionar peças antes de finalizar
-          seu pré-pedido.
-        </p>
-        <a routerLink="/catalogo" class="btn btn-primary">
-          Explorar Catálogo
-        </a>
-      </div>
     } @else {
-      <header class="checkout-header">
-        <div>
-          <span class="eyebrow">Fechamento B2B</span>
-          <h1>Finalizar Pré-Pedido</h1>
-          <p>
-            Preencha os dados da sua loja para registrar o protocolo e gerar o pedido separado por
-            fábrica.
-          </p>
-        </div>
+      <!-- LAYOUT 2 COLUNAS: FORMULÁRIO + RESUMO DA CESTA -->
+      <div class="page-header" appScrollReveal>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Fechamento • FT4 Representações</span>
+        <h1 class="display-anton page-title">ENVIE SEU PEDIDO</h1>
+        <p class="page-lead">
+          Preencha os dados da sua loja com CNPJ válido. O sistema valida os itens ativos, gera um
+          protocolo oficial e estrutura a mensagem separada por fábrica.
+        </p>
+      </div>
 
-        <a routerLink="/catalogo" class="btn btn-ghost btn-sm">
-          &larr; Continuar escolhendo peças
-        </a>
-      </header>
-
-      @if (erroApi(); as erro) {
+      @if (erroApi(); as alerta) {
         <div
-          class="alert checkout-alert"
-          [class.alert-danger]="erro.tipo === 'danger'"
-          [class.alert-warning]="erro.tipo === 'warning'"
+          class="alert page-alert"
+          [class.alert-danger]="alerta.tipo === 'danger'"
+          [class.alert-warning]="alerta.tipo === 'warning'"
           role="alert"
         >
-          <strong>{{ erro.titulo }}</strong>
-          <p>{{ erro.mensagem }}</p>
+          <strong>{{ alerta.titulo }}</strong>
+          <p>{{ alerta.mensagem }}</p>
         </div>
       }
 
       <div class="checkout-grid">
+        <!-- ESQUERDA: FORMULÁRIO -->
         <form
           class="checkout-form-card"
           [formGroup]="pedidoForm"
           (ngSubmit)="enviarPedido()"
           novalidate
+          appScrollReveal
+          [revealDelay]="60"
         >
-          <h2>Dados do Lojista</h2>
-
-          <div class="form-group">
-            <label for="nomeLoja">Nome da Loja / Razão Social *</label>
-            <input
-              id="nomeLoja"
-              type="text"
-              class="input-field"
-              formControlName="nomeLoja"
-              placeholder="Ex.: Ciclo Center Comércio de Bicicletas Ltda."
-              [class.is-invalid]="campoInvalido('nomeLoja')"
-            >
-            @if (campoInvalido('nomeLoja')) {
-              <span class="field-error">Informe o nome da loja (máximo de 150 caracteres).</span>
-            }
+          <div class="card-head">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Identificação do Lojista</span>
+            <h2>Dados da Loja</h2>
           </div>
 
-          <div class="form-row-two">
-            <div class="form-group">
+          <div class="form-grid">
+            <div class="field-group field-full">
+              <label for="nomeLoja">Razão Social ou Nome da Loja *</label>
+              <input
+                id="nomeLoja"
+                type="text"
+                formControlName="nomeLoja"
+                class="input-field"
+                [class.is-invalid]="campoInvalido('nomeLoja')"
+                placeholder="Ex.: Ciclo Center Comércio de Bicicletas Ltda."
+              />
+              @if (campoInvalido('nomeLoja')) {
+                <span class="field-error">Informe o nome da loja (máx. 150 caracteres).</span>
+              }
+            </div>
+
+            <div class="field-group">
               <label for="cnpj">CNPJ *</label>
               <input
                 id="cnpj"
                 type="text"
                 inputmode="numeric"
-                class="input-field"
                 formControlName="cnpj"
-                (input)="aoDigitarCnpj($event)"
-                placeholder="00.000.000/0000-00"
-                maxlength="18"
+                class="input-field tabular-nums"
                 [class.is-invalid]="campoInvalido('cnpj')"
-              >
+                placeholder="00.000.000/0000-00"
+                (input)="aoDigitarCnpj($event)"
+              />
               @if (campoInvalido('cnpj')) {
-                <span class="field-error">
-                  @if (pedidoForm.controls.cnpj.errors?.['required']) {
-                    Informe o CNPJ da loja.
-                  } @else {
-                    Informe um CNPJ válido com 14 dígitos.
-                  }
-                </span>
+                <span class="field-error">Informe um CNPJ válido com 14 dígitos.</span>
               }
             </div>
 
-            <div class="form-group">
-              <label for="whatsapp">WhatsApp Comercial *</label>
+            <div class="field-group">
+              <label for="whatsapp">WhatsApp para Contato *</label>
               <input
                 id="whatsapp"
                 type="tel"
                 inputmode="numeric"
-                class="input-field"
                 formControlName="whatsapp"
-                (input)="aoDigitarWhatsapp($event)"
-                placeholder="(00) 00000-0000"
-                maxlength="15"
+                class="input-field tabular-nums"
                 [class.is-invalid]="campoInvalido('whatsapp')"
-              >
+                placeholder="(81) 99999-8888"
+                (input)="aoDigitarWhatsapp($event)"
+              />
               @if (campoInvalido('whatsapp')) {
-                <span class="field-error">Informe um número de WhatsApp com DDD.</span>
+                <span class="field-error">Informe um WhatsApp válido com DDD.</span>
+              }
+            </div>
+
+            <div class="field-group field-full">
+              <label for="nomeComprador">Nome do Comprador *</label>
+              <input
+                id="nomeComprador"
+                type="text"
+                formControlName="nomeComprador"
+                class="input-field"
+                [class.is-invalid]="campoInvalido('nomeComprador')"
+                placeholder="Ex.: Mariana Alves"
+              />
+              @if (campoInvalido('nomeComprador')) {
+                <span class="field-error">Informe o nome do responsável pelo pedido.</span>
+              }
+            </div>
+
+            <div class="field-group field-full">
+              <label for="observacoes">Observações Comerciais (Opcional)</label>
+              <textarea
+                id="observacoes"
+                formControlName="observacoes"
+                class="textarea-field"
+                [class.is-invalid]="campoInvalido('observacoes')"
+                placeholder="Ex.: Prazo desejado, transportadora de preferência ou itens urgentes..."
+              ></textarea>
+              @if (campoInvalido('observacoes')) {
+                <span class="field-error">Máximo de 500 caracteres.</span>
               }
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="nomeComprador">Nome do Comprador *</label>
-            <input
-              id="nomeComprador"
-              type="text"
-              class="input-field"
-              formControlName="nomeComprador"
-              placeholder="Ex.: Mariana Alves"
-              [class.is-invalid]="campoInvalido('nomeComprador')"
-            >
-            @if (campoInvalido('nomeComprador')) {
-              <span class="field-error">Informe o nome do responsável pelo pedido.</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <div class="label-row">
-              <label for="observacoes">Observações (opcional)</label>
-              <span class="char-counter">
-                {{ pedidoForm.controls.observacoes.value.length }}/500
-              </span>
-            </div>
-            <textarea
-              id="observacoes"
-              class="textarea-field"
-              formControlName="observacoes"
-              maxlength="500"
-              placeholder="Ex.: Separar itens por prazo de faturamento ou incluir na próxima visita comercial..."
-              [class.is-invalid]="campoInvalido('observacoes')"
-            ></textarea>
-          </div>
-
           <div class="form-footer">
-            <p class="form-disclaimer">
-              Este sistema registra o pré-pedido sem cobrança online. Condições comerciais, prazo e
-              faturamento são alinhados diretamente com o representante FT4.
+            <p class="form-note">
+              Este envio não efetua cobrança online: registra o pedido e prepara o atendimento
+              comercial.
             </p>
-            <button type="submit" class="btn btn-primary submit-btn" [disabled]="enviando()">
-              {{ enviando() ? 'Enviando Pré-Pedido...' : 'Confirmar e Gerar Pré-Pedido' }}
+            <button
+              type="submit"
+              class="btn btn-primary btn-submit"
+              [disabled]="enviando() || cestaService.estaVazia()"
+            >
+              {{ enviando() ? 'Gerando Pedido...' : 'Gerar Pedido' }}
             </button>
           </div>
         </form>
 
-        <aside class="checkout-summary-card" aria-label="Resumo do pré-pedido">
-          <div class="summary-card-header">
-            <h2>Itens Agrupados por Fábrica</h2>
-            <span>
-              {{ cestaService.totalPecas() }}
-              {{ cestaService.totalPecas() === 1 ? 'peça' : 'peças' }}
-            </span>
+        <!-- DIREITA: RESUMO DOS ITENS -->
+        <aside class="checkout-summary-card" appScrollReveal [revealDelay]="120">
+          <div class="card-head summary-head">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Cesta Atual</span>
+              <h2>Itens Selecionados</h2>
+            </div>
+            <span class="badge-orange tabular-nums">{{ cestaService.totalPecas() }} un.</span>
           </div>
 
-          <div class="summary-groups">
-            @for (grupo of cestaService.gruposPorFabrica(); track grupo.fabricaId) {
-              <section class="summary-group">
-                <header class="summary-group-header">
-                  <h3>{{ grupo.fabricaNome }}</h3>
-                  <span>
-                    {{ grupo.itens.length }}
-                    {{ grupo.itens.length === 1 ? 'item' : 'itens' }}
-                  </span>
-                </header>
+          @if (cestaService.estaVazia()) {
+            <div class="empty-cesta">
+              <p>Nenhum item selecionado para o pedido.</p>
+              <a routerLink="/catalogo" class="btn btn-outline btn-sm">Explorar Catálogo</a>
+            </div>
+          } @else {
+            <div class="summary-groups">
+              @for (grupo of cestaService.gruposPorFabrica(); track grupo.fabricaId) {
+                <div class="summary-group">
+                  <div class="summary-group-title">
+                    <span>{{ grupo.fabricaNome }}</span>
+                    <span class="tabular-nums">{{ grupo.itens.length }} {{ grupo.itens.length === 1 ? 'item' : 'itens' }}</span>
+                  </div>
 
-                <ul class="summary-items">
-                  @for (item of grupo.itens; track item.produtoId) {
-                    <li [class.is-conflict]="produtoConflitoId() === item.produtoId">
-                      <div class="summary-item-info">
-                        <span class="item-sku">{{ item.codigoSku }}</span>
-                        <strong>{{ item.nome }}</strong>
-                        <span class="item-price" [class.is-consulta]="item.preco === null">
-                          {{ formatarMoeda(item.preco) }}
-                        </span>
-                      </div>
-
-                      <div class="summary-item-actions">
-                        <div class="mini-stepper">
-                          <button
-                            type="button"
-                            (click)="cestaService.decrementar(item.produtoId)"
-                            aria-label="Diminuir quantidade"
-                          >
-                            &minus;
-                          </button>
-                          <span>{{ item.quantidade }}</span>
-                          <button
-                            type="button"
-                            (click)="cestaService.incrementar(item.produtoId)"
-                            aria-label="Aumentar quantidade"
-                          >
-                            +
-                          </button>
+                  <div class="summary-items">
+                    @for (item of grupo.itens; track item.produtoId) {
+                      <article
+                        class="summary-item"
+                        [class.is-conflict]="produtoConflitoId() === item.produtoId"
+                      >
+                        <div class="summary-item-info">
+                          <span class="item-sku tabular-nums">SKU {{ item.codigoSku }}</span>
+                          <strong>{{ item.nome }}</strong>
+                          <span class="item-unit-price tabular-nums">
+                            {{ formatarMoeda(item.preco) }}
+                            @if (item.preco !== null) {
+                              • Subtotal {{ formatarMoeda(item.preco * item.quantidade) }}
+                            }
+                          </span>
                         </div>
 
-                        <button
-                          type="button"
-                          class="remove-item-btn"
-                          (click)="removerItemDaCesta(item.produtoId)"
-                        >
-                          Remover
-                        </button>
-                      </div>
-                    </li>
-                  }
-                </ul>
-              </section>
-            }
-          </div>
+                        <div class="summary-item-actions">
+                          <div class="qty-pill">
+                            <button
+                              type="button"
+                              (click)="cestaService.decrementar(item.produtoId)"
+                              aria-label="Diminuir quantidade"
+                            >
+                              −
+                            </button>
+                            <span class="tabular-nums">{{ item.quantidade }}</span>
+                            <button
+                              type="button"
+                              (click)="cestaService.incrementar(item.produtoId)"
+                              aria-label="Aumentar quantidade"
+                            >
+                              +
+                            </button>
+                          </div>
 
-          <div class="summary-totals">
-            <div class="total-row">
-              <span>Total de SKUs</span>
-              <strong>{{ cestaService.totalItensDistintos() }}</strong>
+                          <button
+                            type="button"
+                            class="remove-btn"
+                            (click)="removerItemDaCesta(item.produtoId)"
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </div>
+              }
             </div>
 
-            @if (cestaService.temItensComPreco()) {
-              <div class="total-row total-highlight">
-                <span>Subtotal estimado</span>
-                <strong>{{ formatarMoeda(cestaService.subtotalEstimado()) }}</strong>
+            <div class="summary-totals">
+              <div class="total-row">
+                <span>Fábricas no pedido</span>
+                <strong class="tabular-nums">{{ cestaService.gruposPorFabrica().length }}</strong>
               </div>
-            }
-
-            @if (cestaService.temItensSobConsulta()) {
-              <p class="consulta-note">
-                Valores sujeitos à confirmação comercial.
-              </p>
-            }
-          </div>
+              <div class="total-row">
+                <span>Total de peças</span>
+                <strong class="tabular-nums">{{ cestaService.totalPecas() }} un.</strong>
+              </div>
+              @if (cestaService.temItensComPreco()) {
+                <div class="total-row total-highlight">
+                  <span>Subtotal estimado</span>
+                  <strong class="tabular-nums">{{ formatarMoeda(cestaService.subtotalEstimado()) }}</strong>
+                </div>
+              }
+              @if (cestaService.temItensSobConsulta()) {
+                <p class="consulta-note">
+                  Itens “Sob consulta” terão os valores confirmados no atendimento comercial FT4.
+                </p>
+              }
+              <a routerLink="/catalogo" class="btn btn-ghost btn-sm btn-full">
+                + Adicionar Mais Peças
+              </a>
+            </div>
+          }
         </aside>
       </div>
     }

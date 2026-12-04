@@ -24,7 +24,7 @@ export class CestaDrawerComponent {
 
   irParaFechamento(): void {
     this.cestaService.fecharDrawer();
-    void this.router.navigate(['/finalizar-pedido']);
+    void this.router.navigate(['/pedido']);
   }
 
   irParaCatalogo(): void {

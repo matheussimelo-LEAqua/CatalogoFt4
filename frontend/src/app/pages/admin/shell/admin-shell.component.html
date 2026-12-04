@@ -1,0 +1,110 @@
+<div class="admin-layout">
+  @if (sidebarMobileAberta()) {
+    <div class="sidebar-backdrop" (click)="fecharSidebar()"></div>
+  }
+
+  <aside class="admin-sidebar" [class.is-open]="sidebarMobileAberta()">
+    <div class="sidebar-top">
+      <a routerLink="/admin" class="admin-brand" (click)="fecharSidebar()">
+        <span class="brand-accent"></span>
+        <div>
+          <strong class="brand-wordmark">FT4 ADM</strong>
+          <span class="brand-sub">Painel Operacional</span>
+        </div>
+      </a>
+
+      <button
+        type="button"
+        class="sidebar-close-mobile"
+        (click)="fecharSidebar()"
+        aria-label="Fechar menu lateral"
+      >
+        ×
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Menu administrativo">
+      <a
+        routerLink="/admin"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-link"
+        (click)="fecharSidebar()"
+      >
+        <span class="link-dot"></span>
+        <span>Visão Geral</span>
+      </a>
+
+      <a
+        routerLink="/admin/fabricas"
+        routerLinkActive="is-active"
+        class="sidebar-link"
+        (click)="fecharSidebar()"
+      >
+        <span class="link-dot"></span>
+        <span>Fábricas</span>
+      </a>
+
+      <a
+        routerLink="/admin/produtos"
+        routerLinkActive="is-active"
+        class="sidebar-link"
+        (click)="fecharSidebar()"
+      >
+        <span class="link-dot"></span>
+        <span>Produtos</span>
+      </a>
+
+      <a
+        routerLink="/admin/pedidos"
+        routerLinkActive="is-active"
+        class="sidebar-link"
+        (click)="fecharSidebar()"
+      >
+        <span class="link-dot"></span>
+        <span>Pedidos</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="operator-box">
+        <span class="operator-label">Operador autenticado</span>
+        <strong>{{ authService.username() }}</strong>
+      </div>
+
+      <a routerLink="/" class="btn btn-outline btn-sm btn-full">
+        Ver Catálogo Público ↗
+      </a>
+
+      <button type="button" class="btn btn-ghost btn-sm btn-full" (click)="sair()">
+        Sair do Painel
+      </button>
+    </div>
+  </aside>
+
+  <div class="admin-main-column">
+    <header class="admin-topbar">
+      <button
+        type="button"
+        class="menu-mobile-btn"
+        (click)="alternarSidebar()"
+        aria-label="Abrir navegação administrativa"
+      >
+        ☰ Menu
+      </button>
+
+      <div class="topbar-meta">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> FT4 Representações • B2B Admin</span>
+      </div>
+
+      <div class="topbar-actions">
+        <a routerLink="/" class="topbar-link">Catálogo Público ↗</a>
+        <button type="button" class="btn btn-ghost btn-xs" (click)="sair()">Sair</button>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

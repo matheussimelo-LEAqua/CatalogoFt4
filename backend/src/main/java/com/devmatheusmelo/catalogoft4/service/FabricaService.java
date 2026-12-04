@@ -66,6 +66,14 @@ public class FabricaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fábrica não encontrada"));
     }
 
+    @Transactional(readOnly = true)
+    public List<FabricaResponse> listarTodasAdmin() {
+        return fabricaRepository.findAllByOrderByAtivaDescNomeAsc()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     private FabricaResponse toResponse(Fabrica fabrica) {
         return new FabricaResponse(
                 fabrica.getId(),
@@ -94,4 +102,6 @@ public class FabricaService {
         String normalizado = valor.trim();
         return normalizado.isEmpty() ? null : normalizado;
     }
+
+
 }

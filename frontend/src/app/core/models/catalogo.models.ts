@@ -1,3 +1,23 @@
+export interface AdminSessaoResponse {
+  username: string;
+  roles: string[];
+}
+
+export interface CriarFabricaRequest {
+  nome: string;
+  slug: string;
+  categoriaResumo: string | null;
+}
+
+export interface CriarProdutoRequest {
+  codigoSku: string;
+  nome: string;
+  especificacoes: string | null;
+  preco: number | null;
+  imagemUrl: string | null;
+  fabricaId: number;
+}
+
 export interface FabricaResponse {
   id: number;
   nome: string;

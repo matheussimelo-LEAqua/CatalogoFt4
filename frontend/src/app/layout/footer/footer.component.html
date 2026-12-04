@@ -1,16 +1,48 @@
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <strong>FT4 Representações</strong>
-      <span>Representação comercial B2B de peças de bicicleta &middot; {{ anoAtual }}</span>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <span class="eyebrow footer-eyebrow">
+          <span class="eyebrow-dot"></span>
+          Representação Comercial
+        </span>
+        <div class="footer-giant display-anton">FT4<br>REPRESENTAÇÕES</div>
+        <p class="footer-tagline">
+          Catálogo técnico e pedidos estruturados por fábrica para lojistas e oficinas do mercado de bicicletas.
+        </p>
+      </div>
+
+      <div class="footer-contact-block">
+        <span class="eyebrow footer-eyebrow">Atendimento Comercial</span>
+        <div class="contact-list">
+          <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="contact-item">
+            <span class="contact-label">WhatsApp</span>
+            <strong class="contact-value tabular-nums">{{ whatsappDisplay }}</strong>
+          </a>
+          <a [href]="'mailto:' + emailComercial" class="contact-item">
+            <span class="contact-label">E-mail Comercial</span>
+            <strong class="contact-value">{{ emailComercial }}</strong>
+          </a>
+          <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer" class="contact-item">
+            <span class="contact-label">Instagram</span>
+            <strong class="contact-value">{{ instagramHandle }}</strong>
+          </a>
+        </div>
+      </div>
     </div>
 
-    <div class="footer-channels">
-      <a [href]="'mailto:' + emailComercial">{{ emailComercial }}</a>
-      <span class="divider" aria-hidden="true">/</span>
-      <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
-        WhatsApp {{ whatsappDisplay }}
-      </a>
+    <div class="footer-bottom">
+      <div class="footer-nav">
+        <a routerLink="/">Início</a>
+        <a routerLink="/fabricas">Fábricas</a>
+        <a routerLink="/catalogo">Catálogo</a>
+        <a routerLink="/pedido">Pedidos</a>
+        <a routerLink="/sobre">Sobre</a>
+        <a routerLink="/admin/login" class="footer-admin-link">Área ADM</a>
+      </div>
+      <p class="footer-copy tabular-nums">
+        © {{ anoAtual }} FT4 Representações • Exclusivo para lojistas com CNPJ.
+      </p>
     </div>
   </div>
 </footer>
