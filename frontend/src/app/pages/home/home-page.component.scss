@@ -56,33 +56,25 @@
 
 .hero-media-frame {
   position: relative;
+  width: 100%;
   border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
-  background-color: var(--ink-primary);
-  aspect-ratio: 16 / 10;
+  background-color: var(--bg-subtle);
+}
+
+.hero-media-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
 }
 
 .hero-media-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.media-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 12px 18px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #FFFFFF;
-  background-color: rgba(18, 18, 18, 0.72);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  object-position: center;
+  display: block;
 }
 
 /* 2. PEÇAS EM EVIDÊNCIA - CARROSSEL CLEAN */
@@ -388,6 +380,7 @@
   display: flex;
   align-items: center;
   overflow: hidden;
+  background-color: var(--ink-primary);
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
   margin-bottom: 72px;
@@ -397,12 +390,17 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background-color: var(--ink-primary);
+  background-size: cover;
+  background-position: center;
 }
 
 .banner-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 .banner-scrim {

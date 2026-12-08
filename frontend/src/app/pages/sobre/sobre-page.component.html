@@ -89,45 +89,46 @@
   </div>
 </section>
 
-<!-- 3. CLIENTES FT4 (PROVA SOCIAL EDITORIAL) -->
-<section class="sobre-clientes">
+<!-- 3. FÁBRICAS REPRESENTADAS (INDÚSTRIAS PARCEIRAS) -->
+<section class="sobre-fabricas">
   <div class="container">
     <div class="section-header" appScrollReveal>
       <div class="section-header-copy">
-        <span class="eyebrow"><span class="eyebrow-dot"></span> Lojistas Parceiros</span>
-        <h2 class="section-title">CLIENTES FT4</h2>
-        <p class="clientes-subtitle">
-          Bicicletarias e oficinas atendidas pela FT4 Representações com reposição direta das
-          fábricas parceiras.
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Indústrias Parceiras</span>
+        <h2 class="section-title">FÁBRICAS REPRESENTADAS</h2>
+        <p class="fabricas-subtitle">
+          Trabalhamos diretamente com indústrias de referência no setor de bicicletas, peças e
+          acessórios, atendendo lojistas e oficinas em todo o Nordeste.
         </p>
       </div>
     </div>
 
-    <div class="clientes-grid">
-      @for (cliente of clientes; track cliente.id; let idx = $index) {
+    <div class="fabricas-parceiras-grid">
+      @for (fabrica of fabricasRepresentadas; track fabrica.slug; let idx = $index) {
         <article
-          class="cliente-card"
-          [attr.aria-label]="cliente.cidade ? cliente.nome + ' - ' + cliente.cidade : cliente.nome"
+          class="fabrica-parceira-card"
+          [attr.aria-label]="fabrica.nome + ' - ' + fabrica.regiao"
           appScrollReveal
-          [revealDelay]="(idx % 4) * 55"
+          [revealDelay]="(idx % 5) * 45"
         >
-          @if (exibirLogo(cliente)) {
-            <img
-              [src]="cliente.logoUrl"
-              [alt]="'Logo ' + cliente.nome"
-              class="cliente-logo-img"
-              loading="lazy"
-              (error)="marcarErroLogo(cliente.id)"
-            />
-          } @else {
-            <div class="cliente-placeholder">
-              <span class="cliente-monograma" aria-hidden="true">{{ obterMonograma(cliente.nome) }}</span>
-              <strong class="cliente-nome">{{ cliente.nome }}</strong>
-              @if (cliente.cidade) {
-                <span class="cliente-cidade">{{ cliente.cidade }}</span>
-              }
-            </div>
-          }
+          <div class="fabrica-parceira-logo-box">
+            @if (fabrica.logo && !logoComErro(fabrica.slug)) {
+              <img
+                [src]="fabrica.logo"
+                [alt]="'Logo ' + fabrica.nome"
+                class="fabrica-parceira-logo"
+                loading="lazy"
+                (error)="marcarLogoComErro(fabrica.slug)"
+              />
+            } @else {
+              <span class="fabrica-parceira-sigla" aria-hidden="true">{{ fabrica.sigla }}</span>
+            }
+          </div>
+
+          <div class="fabrica-parceira-info">
+            <strong class="fabrica-parceira-nome">{{ fabrica.nome }}</strong>
+            <span class="fabrica-parceira-regiao">{{ fabrica.regiao }}</span>
+          </div>
         </article>
       }
     </div>

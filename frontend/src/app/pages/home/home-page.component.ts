@@ -65,6 +65,7 @@ export class HomePageComponent implements OnInit, AfterViewInit {
   readonly produtosReais = signal<ProdutoResponse[]>([]);
   readonly carregandoPecas = signal(true);
   readonly imagensPecasComErro = signal<Record<string, boolean>>({});
+  readonly bannerBgComErro = signal(false);
   readonly carrosselPausado = signal(false);
 
   readonly contatoEnviado = signal(false);
@@ -103,7 +104,7 @@ export class HomePageComponent implements OnInit, AfterViewInit {
       chave: peca.id,
       nome: peca.nome,
       imagemUrl: peca.imagemUrl,
-      fallbackImagemUrl: EDITORIAL_MEDIA.heroBike.src,
+      fallbackImagemUrl: EDITORIAL_MEDIA.bannerWorkshop.src,
       rota: ['/catalogo'],
       queryParams: null,
     }));
@@ -178,6 +179,10 @@ export class HomePageComponent implements OnInit, AfterViewInit {
       return;
     }
     this.imagensPecasComErro.update((atual) => ({ ...atual, [chave]: true }));
+  }
+
+  marcarErroBannerBg(): void {
+    this.bannerBgComErro.set(true);
   }
 
   pausarCarrossel(): void {

@@ -15,7 +15,7 @@
     <div class="hero-asymmetric">
       <div class="hero-copy" appScrollReveal [revealDelay]="120">
         <p class="hero-lead">
-          Conectamos sua bike shop diretamente às linhas oficiais de 12 fábricas representadas.
+          Conectamos sua bike shop diretamente às linhas oficiais das fábricas representadas.
           Pesquise por SKU, linha ou especificação técnica, monte sua cesta em minutos e gere o
           pedido já separado por fábrica para atendimento imediato via WhatsApp.
         </p>
@@ -29,15 +29,12 @@
       </div>
 
       <div class="hero-media-frame" appScrollReveal [revealDelay]="180">
-        <img
-          [src]="media.heroBike.src"
-          [alt]="media.heroBike.alt"
-          class="hero-media-img"
-          [appParallax]="24"
-        />
-        <div class="media-caption">
-          <span>LINHA TÉCNICA</span>
-          <span>FT4 // CATÁLOGO OFICIAL</span>
+        <div class="hero-media-stage">
+          <img
+            [src]="media.heroBike.src"
+            [alt]="media.heroBike.alt"
+            class="hero-media-img"
+          />
         </div>
       </div>
     </div>
@@ -140,7 +137,7 @@
           <span class="pillar-num tabular-nums">01</span>
           <h3>Conexão Direta com Fábricas</h3>
           <p>
-            Portfólio oficial de 12 indústrias do setor de bicicletas reunido em um só catálogo
+            Portfólio oficial das indústrias representadas do setor de bicicletas reunido em um só catálogo
             digital atualizado, sem intermediários desnecessários.
           </p>
         </article>
@@ -231,12 +228,15 @@
 <!-- 5. BANNER FOTOGRÁFICO COM CARD FLUTUANTE CENTRAL -->
 <section class="banner-section">
   <div class="banner-media">
-    <img
-      [src]="media.bannerWorkshop.src"
-      [alt]="media.bannerWorkshop.alt"
-      class="banner-img"
-      [appParallax]="28"
-    />
+    @if (!bannerBgComErro()) {
+      <img
+        [src]="media.bannerWorkshop.src"
+        [alt]="media.bannerWorkshop.alt"
+        class="banner-img"
+        [appParallax]="28"
+        (error)="marcarErroBannerBg()"
+      />
+    }
     <div class="banner-scrim" aria-hidden="true"></div>
   </div>
 
@@ -264,7 +264,7 @@
     <div class="contact-band-grid">
       <div class="contact-band-copy" appScrollReveal>
         <span class="eyebrow eyebrow-light">Fale com a Representação</span>
-        <h2 class="display-anton contact-band-title">LEVE AS 12 FÁBRICAS DA FT4 PARA A SUA LOJA</h2>
+        <h2 class="display-anton contact-band-title">LEVE AS FÁBRICAS DA FT4 PARA A SUA LOJA</h2>
         <p>
           Para enviar seu pedido organizado por fábrica, clique em Montar Pedido. Se preferir
           tirar alguma dúvida técnica ou comercial, envie sua mensagem ao lado e fale direto com

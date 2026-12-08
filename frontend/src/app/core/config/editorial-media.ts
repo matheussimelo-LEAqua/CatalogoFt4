@@ -19,15 +19,15 @@ export const EDITORIAL_MEDIA = {
     alt: 'Logo FT4 Representações',
   },
   heroBike: {
-    src: '/images/hero-bike-parts.jpg',
+    src: '/images/headerhero.jpg',
     alt: 'Componentes mecânicos de alta performance para bicicletas - FT4 Representações',
   },
   aboutWorkshop: {
-    src: '/images/sobre-ft4.jpg',
+    src: '/images/ft4sobre.jpg',
     alt: 'Atendimento técnico especializado e representação comercial FT4',
   },
   bannerWorkshop: {
-    src: '/images/hero-bike-parts.jpg',
+    src: '/images/ft4fundo.jpg',
     alt: 'Oficina técnica e componentes de ciclismo',
   },
 } as const;
@@ -71,8 +71,8 @@ export const VITRINE_PECAS_EDITORIAL: readonly VitrinePecaEditorial[] = [
 ];
 
 const GALERIA_EDITORIAL_FABRICAS: readonly string[] = [
-  '/images/hero-bike-parts.jpg',
-  '/images/sobre-ft4.jpg',
+  '/images/ft4fundo.jpg',
+  '/images/ft4sobre.jpg',
   '/images/pecas/cassete-12v.jpg',
   '/images/pecas/cambio-traseiro.jpg',
   '/images/pecas/pedivela-integrado.jpg',
