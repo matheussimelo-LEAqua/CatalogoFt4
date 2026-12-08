@@ -28,6 +28,7 @@ Sistema web full-stack desenvolvido para a **FT4 Representações**, voltado par
 | :--- | :--- | :--- |
 | **Frontend** | Angular, TypeScript, SCSS, Nginx (Docker) | Vercel (CDN + SPA fallback) |
 | **Backend** | Java 21, Spring Boot, Spring Data JPA, Spring Security, Flyway | Render (Container Docker) |
+| **Testes** | JUnit 5, Mockito, Spring MockMvc | Execução automatizada via Maven |
 | **Banco de Dados** | PostgreSQL | Neon (Serverless Postgres) |
 | **Infraestrutura Local** | Docker (builds multi-stage), Docker Compose | Ambiente local reproduzível |
 
@@ -35,10 +36,25 @@ Sistema web full-stack desenvolvido para a **FT4 Representações**, voltado par
 
 ```text
 CatalogoFt4/
-├── backend/              # API REST Spring Boot, migrations Flyway e Dockerfile multi-stage
+├── backend/              # API REST Spring Boot, migrations Flyway, testes (JUnit 5/Mockito/MockMvc) e Dockerfile
 ├── frontend/             # Aplicação Angular, configuração Nginx, vercel.json e Dockerfile
 ├── .env.example          # Modelo de variáveis de ambiente para execução local
 └── docker-compose.yml    # Orquestração completa (PostgreSQL + Backend + Frontend)
+```
+
+---
+
+## Testes Automatizados
+
+O backend conta com suíte de testes automatizados construída com **JUnit 5**, **Mockito** e **MockMvc**, cobrindo:
+- **Testes unitários (JUnit 5 + Mockito):** validação isolada das regras de negócio na camada de serviço, tratamento de exceções e cenários de borda.
+- **Testes da camada web (MockMvc):** verificação dos endpoints REST, contratos de entrada/saída JSON, códigos HTTP e regras de segurança das rotas públicas e administrativas.
+
+Para executar toda a suíte localmente:
+
+```bash
+cd backend
+./mvnw test
 ```
 
 ---
@@ -49,7 +65,7 @@ Pré-requisitos: **Docker** e **Docker Compose** instalados.
 
 1. Clone o repositório e acesse a pasta do projeto:
    ```bash
-   git clone https://github.com/matheussimelo-LEAqua/CatalogoFt4.git
+   git clone [https://github.com/matheussimelo-LEAqua/CatalogoFt4.git](https://github.com/matheussimelo-LEAqua/CatalogoFt4.git)
    cd CatalogoFt4
    ```
 
@@ -80,7 +96,7 @@ Pré-requisitos: **Docker** e **Docker Compose** instalados.
 | `DB_PASSWORD` | Senha do banco de dados | `sua_senha_segura` |
 | `ADMIN_USER` | Usuário de acesso ao painel `/admin` | `admin` |
 | `ADMIN_PASSWORD` | Senha de acesso ao painel `/admin` | `sua_senha_admin` |
-| `CORS_ALLOWED_ORIGINS` | Origens liberadas pela API (sem `/` no final) | `[https://catalogo-ft4.vercel.app](https://catalogo-ft4.vercel.app)` |
+| `CORS_ALLOWED_ORIGINS` | Origens liberadas pela API (sem `/` no final) | `https://catalogo-ft4.vercel.app` |
 | `FRONTEND_PORT` | Porta exposta do Nginx no ambiente local | `4200` |
 | `SPRING_JPA_SHOW_SQL` | Controla exibição de queries SQL nos logs | `false` (produção) |
 | `SPRINGDOC_SWAGGER_UI_ENABLED` | Habilita/desabilita interface do Swagger | `false` (produção) |
