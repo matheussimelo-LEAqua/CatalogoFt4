@@ -308,7 +308,8 @@
     transform: translateY(-3px);
 
     .fabrica-arrow,
-    .fabrica-cta {
+    .fabrica-cta,
+    .fabrica-icon-wrap {
       color: var(--brand-orange);
     }
   }
@@ -342,7 +343,36 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 20px;
+}
+
+.fabrica-icon-wrap {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--ink-secondary);
+  opacity: 0.82;
+  transition: color 0.22s var(--ease-editorial), opacity 0.22s var(--ease-editorial);
+
+  svg {
+    width: 40px;
+    height: 40px;
+    display: block;
+  }
+}
+
+.fabrica-card:hover .fabrica-icon-wrap {
+  opacity: 1;
+}
+
+.fabrica-accent-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--brand-orange);
+  margin: 2px 0 -2px;
 }
 
 .fabrica-nome {

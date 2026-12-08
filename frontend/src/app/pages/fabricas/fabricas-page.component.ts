@@ -1,7 +1,10 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { MidiaEditorial, obterMidiaFabrica } from '../../core/config/editorial-media';
+import {
+  FABRICAS_REPRESENTADAS,
+  FabricaRepresentada,
+} from '../../core/config/fabricas-representadas';
 import { FabricaResponse } from '../../core/models/catalogo.models';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
@@ -16,6 +19,10 @@ import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.dir
 export class FabricasPageComponent implements OnInit {
   private readonly catalogoService = inject(CatalogoService);
   private readonly destroyRef = inject(DestroyRef);
+
+  private readonly fabricasOficiaisPorSlug = new Map<string, FabricaRepresentada>(
+    FABRICAS_REPRESENTADAS.map((item) => [item.slug.toLowerCase(), item])
+  );
 
   readonly fabricas = signal<FabricaResponse[]>([]);
   readonly carregando = signal(true);
@@ -48,8 +55,31 @@ export class FabricasPageComponent implements OnInit {
       });
   }
 
-  obterMidia(fabrica: FabricaResponse, indice: number): MidiaEditorial {
-    return obterMidiaFabrica(fabrica.slug, fabrica.nome, indice);
+  obterLogoUrl(fabrica: FabricaResponse): string | null {
+    const oficial = this.fabricasOficiaisPorSlug.get(fabrica.slug.trim().toLowerCase());
+    return oficial?.logo ?? null;
+  }
+
+  obterSigla(fabrica: FabricaResponse): string {
+    const oficial = this.fabricasOficiaisPorSlug.get(fabrica.slug.trim().toLowerCase());
+    if (oficial?.sigla) {
+      return oficial.sigla;
+    }
+
+    const palavras = fabrica.nome
+      .trim()
+      .split(/\s+/)
+      .filter((parte) => parte.length > 0);
+
+    if (palavras.length >= 2) {
+      return `${palavras[0][0]}${palavras[1][0]}`.toUpperCase();
+    }
+
+    if (palavras.length === 1) {
+      return palavras[0].slice(0, 2).toUpperCase();
+    }
+
+    return 'FT';
   }
 
   marcarErroImagem(fabricaId: number): void {

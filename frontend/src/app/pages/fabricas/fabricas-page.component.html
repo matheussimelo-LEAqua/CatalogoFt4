@@ -51,7 +51,7 @@
     } @else {
       <div class="fabricas-stack">
         @for (fabrica of fabricas(); track fabrica.id; let idx = $index) {
-          @let midia = obterMidia(fabrica, idx);
+          @let logoUrl = obterLogoUrl(fabrica);
           <a
             [routerLink]="['/fabricas', fabrica.slug]"
             class="fabrica-row"
@@ -60,17 +60,18 @@
             [attr.aria-label]="'Ver catálogo da fábrica ' + fabrica.nome"
           >
             <div class="fabrica-row-media">
-              @if (!imagensComErro()[fabrica.id]) {
+              @if (logoUrl && !imagensComErro()[fabrica.id]) {
                 <img
-                  [src]="midia.src"
-                  [alt]="midia.alt"
+                  [src]="logoUrl"
+                  [alt]="'Logo oficial ' + fabrica.nome"
+                  class="fabrica-logo-img"
                   loading="lazy"
                   (error)="marcarErroImagem(fabrica.id)"
                 />
               } @else {
-                <div class="fabrica-media-fallback">
-                  <span class="eyebrow">FT4 // LINHA OFICIAL</span>
-                  <strong class="display-anton">{{ fabrica.nome }}</strong>
+                <div class="fabrica-logo-fallback" aria-hidden="true">
+                  <span class="fabrica-fallback-sigla">{{ obterSigla(fabrica) }}</span>
+                  <span class="fabrica-fallback-tag">FT4 // LINHA OFICIAL</span>
                 </div>
               }
             </div>

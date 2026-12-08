@@ -34,6 +34,42 @@ interface ItemCarrosselPeca {
 
 const TOTAL_PECAS_CARROSSEL = 7;
 
+type IconeFabrica =
+  | 'belumi'
+  | 'cairu'
+  | 'carrera'
+  | 'cinborg-pneus'
+  | 'ecos'
+  | 'emtecorp'
+  | 'hs'
+  | 'jks'
+  | 'monaco'
+  | 'nathor'
+  | 'ocidente'
+  | 'rad7'
+  | 'samy'
+  | 'vulcaflex'
+  | 'wester'
+  | 'fallback';
+
+const ICONES_FABRICAS_CONHECIDAS = new Set<IconeFabrica>([
+  'belumi',
+  'cairu',
+  'carrera',
+  'cinborg-pneus',
+  'ecos',
+  'emtecorp',
+  'hs',
+  'jks',
+  'monaco',
+  'nathor',
+  'ocidente',
+  'rad7',
+  'samy',
+  'vulcaflex',
+  'wester',
+]);
+
 @Component({
   selector: 'ft4-home-page',
   standalone: true,
@@ -221,6 +257,11 @@ export class HomePageComponent implements OnInit, AfterViewInit {
 
   formatarIndice(indice: number): string {
     return String(indice + 1).padStart(2, '0');
+  }
+
+  obterIconeFabrica(slug: string): IconeFabrica {
+    const normalizado = slug.trim().toLowerCase() as IconeFabrica;
+    return ICONES_FABRICAS_CONHECIDAS.has(normalizado) ? normalizado : 'fallback';
   }
 
   enviarContatoWhatsapp(): void {
