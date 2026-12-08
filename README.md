@@ -1,4 +1,4 @@
-# Catálogo FT4 — Plataforma B2B de Representação Comercial
+# Catálogo FT4 - Plataforma B2B de Representação Comercial
 
 Sistema web full-stack desenvolvido para a **FT4 Representações**, voltado para lojistas do setor de bicicletas consultarem linhas oficiais de fábricas representadas, montarem cestas de compra por SKU e enviarem pedidos organizados diretamente para atendimento comercial via WhatsApp.
 
